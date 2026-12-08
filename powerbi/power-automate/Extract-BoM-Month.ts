@@ -3,7 +3,7 @@ type InputRow = [number, string, Cell, Cell, Cell];
 
 function main(workbook: ExcelScript.Workbook, fileName: string, reportingYear: number): string {
   const bomHeaders = ["bom component", "yield bom", "yield actual", "quantity actual"];
-  const dayTab = /^(0?[1-9]|[12][0-9]|3[01])$/;
+  const dayTab = /^(0?[1-9]|[12][0-9]|3[01]),?$/;
   const componentCode = /^[a-z][a-z0-9]*-/i;
   const month = reportingMonth(fileName, reportingYear);
   const year = Number(month.slice(0, 4));
@@ -16,21 +16,25 @@ function main(workbook: ExcelScript.Workbook, fileName: string, reportingYear: n
   let active = 0;
   let excluded = 0;
   let balanceWarnings = 0;
-  const sheets: { tab: string; sheet: ExcelScript.Worksheet }[] = [];
+  const sheets: { tab: string; day: number; sheet: ExcelScript.Worksheet }[] = [];
   for (const sheet of workbook.getWorksheets()) {
     const tab = sheet.getName();
-    if (dayTab.test(tab) && sheet.getVisibility() === ExcelScript.SheetVisibility.visible) {
-      sheets.push({ tab, sheet });
+    // Older workbooks have numeric tab names such as "2 ", "3 0" and "30,".
+    const match = dayTab.exec(tab.replace(/\s+/g, ""));
+    if (match && sheet.getVisibility() === ExcelScript.SheetVisibility.visible) {
+      sheets.push({ tab, day: Number(match[1]), sheet });
     }
   }
-  sheets.sort((left, right) => Number(left.tab) - Number(right.tab));
+  sheets.sort((left, right) => left.day - right.day);
 
-  for (const { tab, sheet } of sheets) {
-    const day = Number(tab);
+  for (const { tab, day, sheet } of sheets) {
+    const used = sheet.getUsedRange(true);
+    if (!used) {
+      issues.push([fileName, month, tab, "", "", "", "", "", "", "Blank day tab; no production values."]);
+      continue;
+    }
     if (days.has(day)) throw new Error(`${fileName}: duplicate day tab ${tab}.`);
     days.add(day);
-    const used = sheet.getUsedRange(true);
-    if (!used) throw new Error(`${fileName}: day tab ${tab} is empty.`);
     const startRow = used.getRowIndex();
     const startColumn = used.getColumnIndex();
     const cells = used.getValues();
@@ -96,7 +100,7 @@ function main(workbook: ExcelScript.Workbook, fileName: string, reportingYear: n
     }
     if (!foundHeader) throw new Error(`${fileName}: day tab ${tab} has no BOM headers.`);
   }
-  if (days.size === 0) throw new Error(`${fileName}: no visible day tabs were found.`);
+  if (days.size === 0) throw new Error(`${fileName}: no non-empty visible day tabs were found.`);
   if (active === 0 && excluded > 0) throw new Error(`${fileName}: every production block was excluded or inactive. Check the source before replacing its month.`);
   return JSON.stringify({
     actuals,

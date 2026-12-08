@@ -11,7 +11,7 @@ To use your own data, upload a workbook using the [sample workbook schema](power
 | Parameter | Value |
 | --- | --- |
 | `SharePointSiteUrl` | The SharePoint site that hosts the final workbook |
-| `SharePointFolder` | The document library and folder path, such as `Documents/BoM/2026` |
+| `SharePointFolder` | The document library and folder path, such as `Documents/BoM/BoM Processing` |
 | `WorkbookName` | The final workbook's filename, normally `BoM Yield Data.xlsx` |
 
 Apply the changes, refresh, and publish to your Power BI workspace. In the Power BI service, sign in to the SharePoint source and test the semantic model's refresh.
@@ -25,7 +25,7 @@ python -m pip install openpyxl
 python parse_bom_yields.py "inputs/BoM October 2026.xlsx" --month 2026-10 --output "outputs/daily-yields.csv"
 ```
 
-Use [the Power Automate setup guide](powerbi/power-automate/README.md) to rebuild a yearly workbook from the monthly SharePoint files. Power BI reads the final workbook after the flow updates it.
+Use [the Power Automate setup guide](powerbi/power-automate/README.md) to rebuild one workbook from the monthly SharePoint files across all years. Power BI reads the final workbook after the flow updates it.
 
 ## Run the browser dashboard
 

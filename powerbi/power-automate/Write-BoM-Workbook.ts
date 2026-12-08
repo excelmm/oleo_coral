@@ -37,7 +37,7 @@ function main(workbook: ExcelScript.Workbook, extractsJson: string): string {
     if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
       throw new Error("An extract has an invalid reporting month.");
     }
-    if (months.has(month)) throw new Error(`More than one source workbook for ${month}. Keep one current file for the month in Inputs.`);
+    if (months.has(month)) throw new Error(`More than one source workbook for ${month}. Keep one current file for that month in its source year folder.`);
     months.add(month);
     if (batch.coverage.length !== coverageHeaders.length || batch.coverage[2] !== batch.actuals.length
         || batch.issues.some(row => row.length !== issueHeaders.length || row[1] !== month)) {
