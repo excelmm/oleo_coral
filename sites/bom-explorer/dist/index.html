@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare actual product yields by production unit and reporting day.">
+  <meta name="color-scheme" content="light">
+  <title>BoM Explorer</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./bom-data.js" defer></script>
+  <script src="./glossary.js" defer></script>
+  <script src="./trends.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="frame topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>BoM Explorer</div>
+      <div class="topbar-actions">
+        <button class="quiet-button" id="import-glossary" type="button">Import glossary</button>
+        <input type="file" id="glossary-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Product glossary workbook" hidden>
+        <button class="quiet-button" id="open-source" type="button">Source coverage</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Yield by unit</h1>
+      <p>Compare actual product yields for the reporting days you select.</p>
+      <div id="glossary-result" class="glossary-result" hidden>
+        <span id="glossary-status" role="status"></span>
+        <button class="product-details" id="reset-glossary" type="button" hidden>Reset glossary</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Reporting date selection">
+      <div class="control-top">
+        <div class="mode-switch" role="group" aria-label="Date selection mode">
+          <button type="button" data-mode="day" aria-pressed="true">Single day</button>
+          <button type="button" data-mode="month" aria-pressed="false">Month</button>
+          <button type="button" data-mode="year" aria-pressed="false">Year</button>
+          <button type="button" data-mode="range" aria-pressed="false">Date range</button>
+          <button type="button" data-mode="pick" aria-pressed="false">Pick dates</button>
+        </div>
+        <button class="quiet-button latest-button" id="latest" type="button">Latest day</button>
+      </div>
+      <div id="day-controls" class="day-controls">
+        <label class="field" for="day"><span>Reporting day</span><input type="date" id="day" required></label>
+        <div class="step-controls" role="group" aria-label="Step through reporting days">
+          <button class="quiet-button" id="today" type="button">Today</button>
+          <button class="quiet-button" id="previous" type="button">Previous</button>
+          <button class="quiet-button" id="next" type="button">Next</button>
+        </div>
+      </div>
+      <div id="month-controls" class="period-controls" hidden>
+        <label class="field" for="report-month"><span>Reporting month</span><select id="report-month"></select></label>
+      </div>
+      <div id="year-controls" class="period-controls" hidden>
+        <label class="field" for="report-year"><span>Reporting year</span><select id="report-year"></select></label>
+      </div>
+      <div id="range-controls" class="range-controls" hidden>
+        <label class="field" for="from"><span>From</span><input type="date" id="from" required></label>
+        <label class="field" for="to"><span>To</span><input type="date" id="to" required></label>
+      </div>
+      <div id="pick-controls" class="pick-controls" hidden>
+        <div class="calendar">
+          <label class="field" for="month"><span>Month</span><select id="month"></select></label>
+          <div id="calendar-days" class="calendar-days" role="group" aria-label="Dates in selected month"></div>
+        </div>
+        <div class="chosen">
+          <div class="chosen-heading"><span id="chosen-label">Selected dates</span><button class="quiet-button" id="clear" type="button">Clear</button></div>
+          <div id="chosen-dates" class="chosen-dates" role="group" aria-labelledby="chosen-label"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="board" aria-labelledby="board-title">
+      <header class="board-head">
+        <div>
+          <h2 id="board-title">Actual yields</h2>
+          <p id="selection-summary" role="status">Loading actual yields…</p>
+        </div>
+        <div class="board-options">
+          <label class="reference-toggle" for="show-total-qty">
+            <input type="checkbox" id="show-total-qty">
+            <span>Show total qty</span>
+          </label>
+          <label class="reference-toggle" for="show-products" title="Clear to show the main product and three co-products per unit.">
+            <input type="checkbox" id="show-products" checked>
+            <span>Show all products</span>
+          </label>
+          <label class="reference-toggle" for="show-bom">
+            <input type="checkbox" id="show-bom">
+            <span>Show BoM yields</span>
+          </label>
+        </div>
+      </header>
+      <div id="figure-key" class="figure-key" hidden>
+        <span id="scale-label"></span>
+      </div>
+      <div id="units" class="units" aria-label="Production units"></div>
+    </section>
+  </main>
+
+  <dialog id="recipe-dialog" class="dialog" aria-labelledby="recipe-title">
+    <form method="dialog"><button class="quiet-button dialog-close" aria-label="Close yield details">Close</button></form>
+    <p id="recipe-unit" class="dialog-context"></p>
+    <h2 id="recipe-title"></h2>
+    <p id="recipe-basis" class="dialog-context"></p>
+    <div id="recipe-content"></div>
+  </dialog>
+
+  <dialog id="trend-dialog" class="dialog trend-dialog" aria-labelledby="trend-title">
+    <header class="trend-header">
+      <form method="dialog"><button class="quiet-button dialog-close" aria-label="Close yield trends">Close</button></form>
+      <h2 id="trend-title"></h2>
+      <p id="trend-period"></p>
+      <label class="field trend-field" for="trend-slate"><span>Slate and feed basis</span><select id="trend-slate"></select></label>
+      <p id="trend-coverage" role="status"></p>
+      <p id="trend-mode-rate" class="unit-rate"></p>
+      <div class="trend-limits">
+        <label class="reference-toggle trend-scale-toggle" for="trend-shared-scale">
+          <input type="checkbox" id="trend-shared-scale" aria-describedby="trend-scale-description">
+          <span>Shared y-axis</span>
+        </label>
+        <span id="trend-scale-description">Scaled to each product</span>
+        <span class="trend-reference"><i aria-hidden="true"></i>BoM benchmark</span>
+      </div>
+    </header>
+    <div id="trend-charts" class="trend-charts"></div>
+  </dialog>
+
+  <dialog id="source-dialog" class="dialog" aria-labelledby="source-title">
+    <form method="dialog"><button class="quiet-button dialog-close" aria-label="Close source coverage">Close</button></form>
+    <h2 id="source-title">Source coverage</h2>
+    <p id="coverage-range"></p>
+    <p>Actual yield is total product output divided by total reported feed for the selected unit, slate and feed basis. Each recorded block contributes its feed once.</p>
+    <p>BoM yields are weighted by the same feed quantities. A product’s BoM yield is shown when every included block has a reference value for it.</p>
+    <p>Average output uses MT per day the selected slate and feed basis ran. Total output uses MT for the selected period. Feed quantities use kilograms.</p>
+    <p>Mode run rate is total feed for the selected unit, slate and feed basis divided by the number of days that mode ran, in MT/day. The percentage compares actual run rate with the reference from the Mode run rates sheet.</p>
+    <p>Default reference rates come from the glossary bundled with this dashboard. Use Import glossary to apply later edits.</p>
+    <p>Values and worksheet references come from the combined daily export. Unit names follow the worksheets.</p>
+    <div id="source-list"></div>
+  </dialog>
+
+  <noscript><p class="frame">Enable JavaScript to select dates and view yields.</p></noscript>
+</body>
+</html>

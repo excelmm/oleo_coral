@@ -1,0 +1,65 @@
+table Product
+	lineageTag: dfcfd276-f944-51ad-880f-849d466f8886
+
+	column 'Product Key'
+		dataType: string
+		isHidden
+		lineageTag: 63a0d1df-5c59-5d7e-bf1e-8e1a73fd96e1
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column Code
+		dataType: string
+		lineageTag: 6a8c7c10-5fa8-59db-8e7f-71fc5c2c4011
+		summarizeBy: none
+		sourceColumn: Code
+
+	column Product
+		dataType: string
+		lineageTag: 8fef188a-6300-56fb-98ce-f96fd2c5bbd3
+		summarizeBy: none
+		sourceColumn: Display Product
+
+	column 'Short name'
+		dataType: string
+		lineageTag: bec8df21-ad29-4778-bdeb-1d6bc768b06e
+		summarizeBy: none
+		sourceColumn: Short name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product 2'
+		dataType: string
+		lineageTag: 93504877-3637-430a-8d5f-05b561b3055f
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Name count'
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c8ca74f-e32f-489a-bbd6-e5698299b608
+		summarizeBy: none
+		sourceColumn: Name count
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Codes = Table.Group(Table.SelectColumns(ValidatedActuals, {"Product Key", "component"}), {"Product Key"}, {{"Code", each List.First([component]), type text}}),
+				    Named = Table.NestedJoin(Codes, {"Product Key"}, ProductNames, {"Product code"}, "Glossary"),
+				    Expanded = Table.ExpandTableColumn(Named, "Glossary", {"Short name"}),
+				    Label = Table.AddColumn(Expanded, "Product", each [Short name] ?? [Code], type text),
+				    Counts = Table.Group(Label, {"Product"}, {{"Name count", each Table.RowCount(_), Int64.Type}}),
+				    Joined = Table.ExpandTableColumn(Table.NestedJoin(Label, {"Product"}, Counts, {"Product"}, "Count"), "Count", {"Name count"}),
+				    Unique = Table.AddColumn(Joined, "Display Product", each if [Name count] > 1 then [Product] else [Product], type text)
+				in
+				    Unique
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

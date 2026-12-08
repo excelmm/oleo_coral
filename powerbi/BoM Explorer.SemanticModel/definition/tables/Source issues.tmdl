@@ -1,0 +1,56 @@
+table 'Source issues'
+	lineageTag: e5720716-a388-5fb6-a677-e33f9d98738b
+
+	column Workbook
+		dataType: string
+		lineageTag: 76b7aa25-b1f9-594b-a150-df02476fb5b3
+		summarizeBy: none
+		sourceColumn: workbook
+
+	column 'Reporting month'
+		dataType: string
+		lineageTag: dd96b78f-2536-53ba-9030-7795d029d53f
+		summarizeBy: none
+		sourceColumn: month
+
+	column Sheet
+		dataType: string
+		lineageTag: f1bb3f56-1e41-5801-922f-baaf12815c2a
+		summarizeBy: none
+		sourceColumn: sheet
+
+	column Block
+		dataType: string
+		lineageTag: 3ad68890-f844-55f6-883e-4f57a645551f
+		summarizeBy: none
+		sourceColumn: block_header
+
+	column Row
+		dataType: int64
+		formatString: #,0
+		lineageTag: d5798672-382d-5f69-9c24-87dd979d59a5
+		summarizeBy: none
+		sourceColumn: source_row
+
+	column Component
+		dataType: string
+		lineageTag: 970cacf2-dedf-52d4-82cc-66104018b1b8
+		summarizeBy: none
+		sourceColumn: component
+
+	column Issue
+		dataType: string
+		lineageTag: e664e98a-6c92-58de-828f-8abaceef2476
+		summarizeBy: none
+		sourceColumn: issue
+
+	partition 'Source issues' = m
+		mode: import
+		source =
+				let
+				    Source = WorkbookTables{[Item="SourceIssues", Kind="Table"]}[Data],
+				    Typed = Table.TransformColumnTypes(Table.SelectColumns(Source, {"workbook","month","sheet","block_header","source_row","component","issue"}), {{"workbook", type text}, {"month", type text}, {"sheet", type text}, {"block_header", type text}, {"source_row", Int64.Type}, {"component", type text}, {"issue", type text}}),
+				    Rows = Table.SelectRows(Typed, each [issue] <> null and Text.Trim([issue]) <> "")
+				in
+				    Rows
+

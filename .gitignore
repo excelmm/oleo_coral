@@ -1,0 +1,38 @@
+# Local production data and generated extracts
+/inputs/
+/outputs/
+*.xlsx
+*.xlsm
+*.xlsb
+*.xls
+!powerbi/BoM Yield Data.sample.xlsx
+*.csv
+*.zip
+
+# Power BI caches, exports, and duplicate local projects
+**/.pbi/
+*.abf
+*.pbix
+*.pbit
+/powerbi/BoM Explorer_offline.pbip
+/powerbi/Yields.Report/
+/powerbi/Yields.SemanticModel/
+
+# Generated browser data and local hosting configuration
+/sites/bom-explorer/dist/bom-data.js
+/sites/bom-explorer/.openai/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local configuration and temporary files
+.env
+.env.*
+!.env.example
+~$*
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

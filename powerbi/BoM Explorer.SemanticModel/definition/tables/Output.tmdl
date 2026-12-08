@@ -1,0 +1,49 @@
+table Output
+	lineageTag: 96b28279-fd21-56a8-82b4-9a095c156015
+
+	column 'Run Key'
+		dataType: string
+		isHidden
+		lineageTag: aa8a65c4-51f6-5c2b-8331-e9b9a9ce94e5
+		summarizeBy: none
+		sourceColumn: Run Key
+
+	column 'Product Key'
+		dataType: string
+		isHidden
+		lineageTag: 9f9b45e7-b114-5f84-a781-b40de2231c19
+		summarizeBy: none
+		sourceColumn: Product Key
+
+	column 'Output kg'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 348df11a-9567-5f2e-a6a6-4753018a63c2
+		summarizeBy: none
+		sourceColumn: actual_quantity
+
+	column 'Benchmark Output kg'
+		dataType: double
+		isHidden
+		formatString: #,0.0
+		lineageTag: c78e1ed1-803f-530b-990c-ff234f87a4f1
+		summarizeBy: none
+		sourceColumn: Benchmark Output
+
+	column 'Worksheet Row'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 314e740b-0353-5bad-bb5a-5c2a0e230771
+		summarizeBy: none
+		sourceColumn: source_row
+
+	partition Output = m
+		mode: import
+		source =
+				let
+				    Selected = Table.SelectColumns(ValidatedActuals, {"Run Key","Product Key","actual_quantity","basis_quantity","bom_yield_pct","source_row"}),
+				    Benchmark = Table.AddColumn(Selected, "Benchmark Output", each if [bom_yield_pct] = null then null else [basis_quantity] * [bom_yield_pct] / 100, type nullable number)
+				in
+				    Table.RemoveColumns(Benchmark, {"basis_quantity", "bom_yield_pct"})
+

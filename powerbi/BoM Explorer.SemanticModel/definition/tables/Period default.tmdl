@@ -1,0 +1,14 @@
+table 'Period default'
+	isHidden
+	lineageTag: 048ea815-29ab-55f9-a388-f67c403e1bd9
+
+	column Period
+		dataType: string
+		lineageTag: 90b1451b-15cb-5d72-a43f-49f6ad399574
+		summarizeBy: none
+		sourceColumn: Period
+
+	partition 'Period default' = m
+		mode: import
+		source = #table(type table [Period=text], {{"Latest day"}, {"All dates"}})
+

@@ -1,0 +1,36 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+
+annotation PBI_QueryOrder = ["SharePointSiteUrl", "SharePointFolder", "WorkbookName", "EmbeddedWorkbook", "WorkbookTables", "ValidatedActuals", "ModeKey", "ProductNames", "ModeReferences", "CoverageRows", "ModeRows", "CalendarRows", "Unit", "Mode", "Mode picker", "Product", "Runs", "Output", "Calendar", "Date selection", "Range selection", "Source coverage", "Source issues", "Refresh info", "Yield measures", "Period default", "Quantity", "Benchmark", "Product display", "Yield series"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Unit
+ref table Mode
+ref table 'Mode picker'
+ref table Product
+ref table Runs
+ref table Output
+ref table Calendar
+ref table 'Date selection'
+ref table 'Range selection'
+ref table 'Source coverage'
+ref table 'Source issues'
+ref table 'Refresh info'
+ref table 'Yield measures'
+ref table 'Period default'
+ref table Quantity
+ref table Benchmark
+ref table 'Product display'
+ref table 'Yield series'
+ref table 'Day navigation'
+ref table 'Reporting period options'
+
+ref cultureInfo en-GB
+

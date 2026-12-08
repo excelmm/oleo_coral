@@ -1,0 +1,14 @@
+table Benchmark
+	isHidden
+	lineageTag: 46a5ad50-0bc9-5134-a224-0d7e98f5964d
+
+	column Reference
+		dataType: string
+		lineageTag: d5b53c6e-bd9a-5040-8ccb-4405df1102db
+		summarizeBy: none
+		sourceColumn: Reference
+
+	partition Benchmark = m
+		mode: import
+		source = #table(type table [Reference=text], {{"Hide BoM"}, {"Show BoM"}})
+

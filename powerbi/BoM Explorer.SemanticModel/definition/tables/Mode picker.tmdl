@@ -1,0 +1,98 @@
+table 'Mode picker'
+	isHidden
+	lineageTag: 3177dda5-b73b-5aae-9766-e6c317cae034
+
+	column 'Mode Key'
+		dataType: string
+		isHidden
+		lineageTag: 1b289f01-bfcf-5a61-a70c-283a215a644b
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column Unit
+		dataType: string
+		lineageTag: e34d3b57-2024-506d-83e4-7e086c1d7f0d
+		summarizeBy: none
+		sourceColumn: plant
+
+	column 'Slate and Feed Basis'
+		dataType: string
+		lineageTag: 385ec4e7-8540-570f-a11c-228bb4540426
+		summarizeBy: none
+		sourceColumn: Mode selection
+
+	column slate
+		dataType: string
+		lineageTag: 01ba0824-c98e-40c6-9425-5f67933d4e94
+		summarizeBy: none
+		sourceColumn: slate
+
+		annotation SummarizationSetBy = Automatic
+
+	column basis_code
+		dataType: string
+		lineageTag: 057e3a42-05f3-4dbd-a354-e5dc9c60737f
+		summarizeBy: none
+		sourceColumn: basis_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Slate Key'
+		dataType: string
+		lineageTag: ec35d427-cb66-499c-87df-08c941e8bf47
+		summarizeBy: none
+		sourceColumn: Slate Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basis Key'
+		dataType: string
+		lineageTag: c041a783-f59b-4336-8207-9cf256ec8536
+		summarizeBy: none
+		sourceColumn: Basis Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Slate Short'
+		dataType: string
+		lineageTag: 70bc5c56-ffa2-4b95-b2c8-2897a22f0f2f
+		summarizeBy: none
+		sourceColumn: Slate Short
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basis Short'
+		dataType: string
+		lineageTag: a8a087c9-f8ad-4d1d-ae9b-2c337df0d284
+		summarizeBy: none
+		sourceColumn: Basis Short
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Slate and feed basis 2'
+		dataType: string
+		lineageTag: 85e14003-6d14-4f03-b1f5-cefacf13a09e
+		summarizeBy: none
+		sourceColumn: Slate and feed basis
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Reference run rate (MT/day)'
+		dataType: double
+		lineageTag: 87bf4263-45a9-49c8-a775-5dbb46b69694
+		summarizeBy: sum
+		sourceColumn: Reference run rate (MT/day)
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition 'Mode picker' = m
+		mode: import
+		source =
+				let
+				    Source = ModeRows,
+				    Labels = Table.AddColumn(Source, "Mode selection", each [#"Slate and feed basis"] & "  [" & [slate] & " / " & [basis_code] & "]", type text)
+				in
+				    Labels
+

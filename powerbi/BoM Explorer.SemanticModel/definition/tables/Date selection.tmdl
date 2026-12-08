@@ -1,0 +1,40 @@
+table 'Date selection'
+	isHidden
+	lineageTag: d2bc0178-4205-52e4-8061-695fde0d322b
+
+	column 'Reporting Day'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 840d7d0b-bd95-5962-b1c9-db3cbf1e9539
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 5ad75fec-22d5-53a8-b065-8b3d388d8ad6
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 1000a693-74f7-50cf-96df-36dcdcaad890
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: ce036c90-f8c3-5db2-9189-a6537db5de27
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition 'Date selection' = m
+		mode: import
+		source = CalendarRows
+

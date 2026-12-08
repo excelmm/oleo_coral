@@ -1,0 +1,91 @@
+table Runs
+	lineageTag: a90b001b-c964-571a-8e34-fe11e7a5785d
+
+	column 'Run Key'
+		dataType: string
+		isHidden
+		lineageTag: f03603ce-dc89-575a-bb7b-02f9bf7acff3
+		summarizeBy: none
+		sourceColumn: Run Key
+
+	column 'Mode Key'
+		dataType: string
+		isHidden
+		lineageTag: eefb3c3b-0521-568d-bb50-fe70a5e99f46
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column Unit
+		dataType: string
+		isHidden
+		lineageTag: 74e33873-4dba-52b1-86ae-9599f761d979
+		summarizeBy: none
+		sourceColumn: Unit
+
+	column 'Reporting Day'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: dd36a403-4cb3-54a0-b7c6-683ce9ab3856
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Feed kg'
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: b5979aee-c7cb-53e7-be5c-65a8f4c043e8
+		summarizeBy: none
+		sourceColumn: basis_quantity
+
+	column 'Reporting Month'
+		dataType: string
+		lineageTag: e91f2d20-5666-5969-b1b1-854ac62af897
+		summarizeBy: none
+		sourceColumn: month
+
+	column Workbook
+		dataType: string
+		lineageTag: a494af19-3add-522d-9847-46cd3de8473b
+		summarizeBy: none
+		sourceColumn: workbook
+
+	column 'Worksheet Reference'
+		dataType: string
+		lineageTag: d9648bda-d9df-531e-ba68-f0deb3985963
+		summarizeBy: none
+		sourceColumn: Worksheet Reference
+
+	column sheet
+		dataType: string
+		lineageTag: 837af8f9-5e4c-423e-8a33-51bd1b0dc9cb
+		summarizeBy: none
+		sourceColumn: sheet
+
+		annotation SummarizationSetBy = Automatic
+
+	column block_header
+		dataType: string
+		lineageTag: da38615a-56c8-4dd1-9ed6-ccac7a1beee9
+		summarizeBy: none
+		sourceColumn: block_header
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Runs = m
+		mode: import
+		source =
+				let
+				    Keys = Table.SelectColumns(ValidatedActuals, {"Run Key","Mode Key","day","basis_quantity","month","sheet","block_header"}),
+				    Unique = Table.Distinct(Keys),
+				    Invalid = Table.RowCount(Unique) <> Table.RowCount(Table.Distinct(Unique, {"Run Key"})),
+				    Verified = if Invalid then error "A production block has inconsistent mode or feed values." else Unique,
+				    Joined = Table.NestedJoin(Verified, {"month"}, CoverageRows, {"month"}, "Source", JoinKind.LeftOuter),
+				    Expanded = Table.ExpandTableColumn(Joined, "Source", {"workbook"}, {"workbook"}),
+				    Origin = Table.AddColumn(Expanded, "Worksheet Reference", each [sheet] & "!" & [block_header], type text)
+				in
+				    Table.ExpandTableColumn(Table.NestedJoin(Origin, {"Mode Key"}, ModeRows, {"Mode Key"}, "Mode"), "Mode", {"plant"}, {"Unit"})
+
+	annotation PBI_ResultType = Exception
+

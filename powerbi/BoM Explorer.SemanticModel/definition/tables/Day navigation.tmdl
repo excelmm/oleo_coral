@@ -1,0 +1,27 @@
+table 'Day navigation'
+	isHidden
+	lineageTag: 06aca019-9cec-5715-aa6f-4c39ccea00ba
+
+	column 'Day key'
+		dataType: string
+		lineageTag: 8e3a6a5d-b906-5334-b76b-1a05d22f2244
+		summarizeBy: none
+		sourceColumn: [Day key]
+
+	column 'Has actuals'
+		dataType: int64
+		lineageTag: d7907d4a-6cb8-5847-a0bc-9d2eebae8342
+		summarizeBy: none
+		sourceColumn: [Has actuals]
+
+	partition 'Day navigation' = calculated
+		mode: import
+		source =
+				VAR ReportingDates =
+				    SELECTCOLUMNS(
+				        'Calendar',
+				        "Day key", FORMAT('Calendar'[Date], "yyyy-MM-dd"),
+				        "Has actuals", INT(CALCULATE(COUNTROWS(Runs)) > 0)
+				    )
+				RETURN UNION(ReportingDates, ROW("Day key", "Today", "Has actuals", 0))
+

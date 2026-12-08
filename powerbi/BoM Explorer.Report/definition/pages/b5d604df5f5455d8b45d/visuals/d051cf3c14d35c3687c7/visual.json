@@ -1,0 +1,153 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d051cf3c14d35c3687c7",
+  "position": {
+    "x": 975,
+    "y": 171,
+    "z": 1200,
+    "height": 36,
+    "width": 485,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "BoMReportingDayNavigator",
+    "query": {
+      "queryState": {
+        "Day": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Day navigation"
+                    }
+                  },
+                  "Property": "Day key"
+                }
+              },
+              "queryRef": "Day navigation.Day key",
+              "nativeQueryRef": "Day key",
+              "active": true
+            }
+          ]
+        },
+        "Period": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Yield measures"
+                    }
+                  },
+                  "Property": "Period kind"
+                }
+              },
+              "queryRef": "Yield measures.Period kind",
+              "nativeQueryRef": "Period kind",
+              "active": true
+            }
+          ]
+        },
+        "Availability": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Yield measures"
+                    }
+                  },
+                  "Property": "Navigation availability"
+                }
+              },
+              "queryRef": "Yield measures.Navigation availability",
+              "nativeQueryRef": "Navigation availability",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [
+                  {
+                    "Name": "d",
+                    "Entity": "Day navigation",
+                    "Type": 0
+                  }
+                ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": {
+                                "SourceRef": {
+                                  "Source": "d"
+                                }
+                              },
+                              "Property": "Day key"
+                            }
+                          }
+                        ],
+                        "Values": [
+                          [
+                            {
+                              "Literal": {
+                                "Value": "'2026-12-06'"
+                              }
+                            }
+                          ]
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": "1.0.0.0",
+  "author": {
+    "name": "BoM Explorer",
+    "email": ""
+  },
+  "visual": {
+    "name": "BoMReportingDayNavigator",
+    "displayName": "Reporting day navigation",
+    "guid": "BoMReportingDayNavigator",
+    "visualClassName": "DateNavigator",
+    "version": "1.0.0.0",
+    "description": "Navigate available BoM production dates."
+  },
+  "resources": [
+    {
+      "resourceId": "rId0",
+      "sourceType": 5,
+      "file": "resources/BoMReportingDayNavigator.pbiviz.json"
+    }
+  ],
+  "metadata": {
+    "pbivizjson": {
+      "resourceId": "rId0"
+    }
+  }
+}

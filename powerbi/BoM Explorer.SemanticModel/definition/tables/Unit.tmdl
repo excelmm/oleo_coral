@@ -1,0 +1,15 @@
+table Unit
+	lineageTag: 9623a54b-faf4-5e2c-9d21-4eedae0d14f1
+
+	column Unit
+		dataType: string
+		lineageTag: 2eb0df86-1005-5f04-88c6-bbfa44062eef
+		summarizeBy: none
+		sourceColumn: plant
+
+	partition Unit = m
+		mode: import
+		source = Table.Distinct(Table.SelectColumns(ValidatedActuals, {"plant"}))
+
+	annotation PBI_ResultType = Table
+

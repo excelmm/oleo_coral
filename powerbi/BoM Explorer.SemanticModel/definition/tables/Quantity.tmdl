@@ -1,0 +1,14 @@
+table Quantity
+	isHidden
+	lineageTag: 514fa9c3-87fb-5535-bddb-e6b5ca48034f
+
+	column Output
+		dataType: string
+		lineageTag: 098d08eb-98a3-5ead-bf2f-f410cd10ee50
+		summarizeBy: none
+		sourceColumn: Output
+
+	partition Quantity = m
+		mode: import
+		source = #table(type table [Output=text], {{"Average MT/day"}, {"Total MT"}})
+

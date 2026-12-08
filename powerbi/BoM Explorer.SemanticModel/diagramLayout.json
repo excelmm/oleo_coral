@@ -1,0 +1,282 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 268.88888888888886,
+        "y": 51.111111111111107
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1055.1249879768625,
+            "y": 310.06502981019605
+          },
+          "nodeIndex": "Yield measures",
+          "nodeLineageTag": "95f0729d-6c95-550a-b3f5-feda26dbe7f0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1339.1249879768625,
+            "y": 408.06502981019605
+          },
+          "nodeIndex": "Benchmark",
+          "nodeLineageTag": "46a5ad50-0bc9-5134-a224-0d7e98f5964d",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 820.71493620116837,
+            "y": 694.1300596203921
+          },
+          "nodeIndex": "Calendar",
+          "nodeLineageTag": "8c43a281-6afc-5579-8910-50a3410271e0",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1623.1249879768625,
+            "y": 372.06502981019605
+          },
+          "nodeIndex": "Date selection",
+          "nodeLineageTag": "d2bc0178-4205-52e4-8061-695fde0d322b",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1907.1249879768625,
+            "y": 396.06502981019605
+          },
+          "nodeIndex": "Day navigation",
+          "nodeLineageTag": "06aca019-9cec-5715-aa6f-4c39ccea00ba",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 807.99686031954343,
+            "y": 131.64383362008635
+          },
+          "nodeIndex": "Mode",
+          "nodeLineageTag": "4fa1d0c7-8fcc-510d-b516-5a28daf0bb2b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2191.1249879768625,
+            "y": 310.06502981019605
+          },
+          "nodeIndex": "Mode picker",
+          "nodeLineageTag": "3177dda5-b73b-5aae-9766-e6c317cae034",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": -50
+          },
+          "nodeIndex": "Output",
+          "nodeLineageTag": "96b28279-fd21-56a8-82b4-9a095c156015",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2475.1249879768625,
+            "y": 408.06502981019605
+          },
+          "nodeIndex": "Period default",
+          "nodeLineageTag": "048ea815-29ab-55f9-a388-f67c403e1bd9",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 536.21795368318192,
+            "y": 484.20256964647581
+          },
+          "nodeIndex": "Product",
+          "nodeLineageTag": "dfcfd276-f944-51ad-880f-849d466f8886",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2759.1249879768625,
+            "y": 408.06502981019605
+          },
+          "nodeIndex": "Product display",
+          "nodeLineageTag": "3251727a-27f0-549b-9899-44968cb53373",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3043.1249879768625,
+            "y": 408.06502981019605
+          },
+          "nodeIndex": "Quantity",
+          "nodeLineageTag": "514fa9c3-87fb-5535-bddb-e6b5ca48034f",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3327.1249879768625,
+            "y": 372.06502981019605
+          },
+          "nodeIndex": "Range selection",
+          "nodeLineageTag": "cf6409a2-2657-5d8f-b918-245ce41f09c5",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3611.1249879768625,
+            "y": 396.06502981019605
+          },
+          "nodeIndex": "Refresh info",
+          "nodeLineageTag": "2ebc8856-bb13-5e3f-9888-43c90db3993f",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3895.1249879768625,
+            "y": 360.06502981019605
+          },
+          "nodeIndex": "Reporting period options",
+          "nodeLineageTag": "f6526e3c-3822-5a7e-925e-9c5fb7a8645b",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.3140312112539,
+            "y": 133.21863554171767
+          },
+          "nodeIndex": "Runs",
+          "nodeLineageTag": "a90b001b-c964-571a-8e34-fe11e7a5785d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4179.124987976862,
+            "y": 348.06502981019605
+          },
+          "nodeIndex": "Source coverage",
+          "nodeLineageTag": "29c08ea0-0012-56f7-ac59-426040eac411",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4463.124987976862,
+            "y": 336.06502981019605
+          },
+          "nodeIndex": "Source issues",
+          "nodeLineageTag": "e5720716-a388-5fb6-a677-e33f9d98738b",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 821.12498797686226,
+            "y": 503.80527659180638
+          },
+          "nodeIndex": "Unit",
+          "nodeLineageTag": "9623a54b-faf4-5e2c-9d21-4eedae0d14f1",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 4747.124987976862,
+            "y": 408.06502981019605
+          },
+          "nodeIndex": "Yield series",
+          "nodeLineageTag": "cc467829-21f0-5f28-a54c-ce4519e634f2",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 90,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

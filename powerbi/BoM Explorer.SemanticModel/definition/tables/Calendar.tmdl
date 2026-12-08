@@ -1,0 +1,39 @@
+table Calendar
+	lineageTag: 8c43a281-6afc-5579-8910-50a3410271e0
+
+	column Date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: eb826512-2fd1-56b4-b900-c5d9158f0906
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: deeeaea0-e419-5ae0-b79d-29b26586221e
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Month
+		dataType: string
+		lineageTag: 40cbc3be-2e4c-58c7-878a-afaeb3c30b21
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Start'
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: ac8242fa-124c-53df-88fb-da4c679683d0
+		summarizeBy: none
+		sourceColumn: Year
+
+	partition Calendar = m
+		mode: import
+		source = CalendarRows
+

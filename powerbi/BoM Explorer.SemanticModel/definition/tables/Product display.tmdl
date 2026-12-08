@@ -1,0 +1,14 @@
+table 'Product display'
+	isHidden
+	lineageTag: 3251727a-27f0-549b-9899-44968cb53373
+
+	column Products
+		dataType: string
+		lineageTag: df9b7953-34e8-54c6-8489-f45128a44bb4
+		summarizeBy: none
+		sourceColumn: Products
+
+	partition 'Product display' = m
+		mode: import
+		source = #table(type table [Products=text], {{"All products"}, {"Main + 3 co-products"}})
+

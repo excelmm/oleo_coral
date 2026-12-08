@@ -1,0 +1,20 @@
+relationship 74f3037c-c369-5659-adbb-132ee47844ea
+	fromColumn: Mode.Unit
+	toColumn: Unit.Unit
+
+relationship 8874d357-39c6-55eb-b1b7-e416e5576076
+	fromColumn: Runs.'Mode Key'
+	toColumn: Mode.'Mode Key'
+
+relationship 00658a85-a96c-50c1-90e9-d771d97456f6
+	fromColumn: Runs.'Reporting Day'
+	toColumn: Calendar.Date
+
+relationship 7e971d18-7f25-5d1e-9df9-ea4a91040087
+	fromColumn: Output.'Run Key'
+	toColumn: Runs.'Run Key'
+
+relationship a28e3884-8a9c-583e-b427-719e55f7fd66
+	fromColumn: Output.'Product Key'
+	toColumn: Product.'Product Key'
+

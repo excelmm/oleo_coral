@@ -1,0 +1,27 @@
+table 'Refresh info'
+	isHidden
+	lineageTag: 2ebc8856-bb13-5e3f-9888-43c90db3993f
+
+	column 'Loaded at'
+		dataType: dateTime
+		formatString: dd mmm yyyy HH:mm
+		lineageTag: 13af74c0-033c-57b5-a26d-4448527e7a9f
+		summarizeBy: none
+		sourceColumn: Loaded at
+
+	column 'Data source'
+		dataType: string
+		lineageTag: 89c52d01-060f-50d6-ad22-fb07d3f4f523
+		summarizeBy: none
+		sourceColumn: Data source
+
+	partition 'Refresh info' = m
+		mode: import
+		source =
+				let
+				    Zone = DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), 8),
+				    Source = if Text.Trim(SharePointSiteUrl) = "" then "Included data" else "SharePoint",
+				    Rows = #table(type table [#"Loaded at"=datetime, #"Data source"=text], {{DateTimeZone.RemoveZone(Zone), Source}})
+				in
+				    Rows
+

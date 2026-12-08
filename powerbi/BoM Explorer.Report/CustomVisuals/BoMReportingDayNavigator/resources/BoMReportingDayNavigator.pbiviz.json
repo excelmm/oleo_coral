@@ -1,0 +1,102 @@
+{
+  "visual": {
+    "name": "BoMReportingDayNavigator",
+    "displayName": "Reporting day navigation",
+    "guid": "BoMReportingDayNavigator",
+    "visualClassName": "DateNavigator",
+    "version": "1.0.0.0",
+    "description": "Navigate available BoM production dates."
+  },
+  "author": {
+    "name": "BoM Explorer",
+    "email": ""
+  },
+  "apiVersion": "5.3.0",
+  "style": "style/visual.less",
+  "capabilities": {
+    "privileges": [],
+    "dataRoles": [
+      {
+        "name": "Day",
+        "kind": "Grouping",
+        "displayName": "Reporting day"
+      },
+      {
+        "name": "Period",
+        "kind": "Measure",
+        "displayName": "Reporting period"
+      },
+      {
+        "name": "Availability",
+        "kind": "Measure",
+        "displayName": "Has actuals"
+      }
+    ],
+    "dataViewMappings": [
+      {
+        "conditions": [
+          {
+            "Day": {
+              "max": 1
+            },
+            "Period": {
+              "max": 1
+            },
+            "Availability": {
+              "max": 1
+            }
+          }
+        ],
+        "categorical": {
+          "categories": {
+            "for": {
+              "in": "Day"
+            },
+            "dataReductionAlgorithm": {
+              "top": {
+                "count": 30000
+              }
+            }
+          },
+          "values": {
+            "select": [
+              {
+                "bind": {
+                  "to": "Period"
+                }
+              },
+              {
+                "bind": {
+                  "to": "Availability"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "objects": {
+      "general": {
+        "properties": {
+          "filter": {
+            "type": {
+              "filter": true
+            }
+          }
+        }
+      }
+    },
+    "supportsKeyboardFocus": true
+  },
+  "content": {
+    "js": "\nvar BoMReportingDayNavigator = (() => {\n    \"use strict\";\n\n    const target = { table: \"Day navigation\", column: \"Day key\" };\n    const todayKey = \"Today\";\n    const isoDate = /^\\d{4}-\\d{2}-\\d{2}$/;\n    const singaporeDate = new Intl.DateTimeFormat(\"en-CA\", {\n        timeZone: \"Asia/Singapore\", year: \"numeric\", month: \"2-digit\", day: \"2-digit\"\n    });\n\n    function reportingToday() {\n        const parts = Object.fromEntries(singaporeDate.formatToParts().map(part => [part.type, part.value]));\n        return [parts.year, parts.month, parts.day].join(\"-\");\n    }\n\n    class DateNavigator {\n        constructor({ element, host }) {\n            this.host = host;\n            this.keys = new Set();\n            this.reportedDays = [];\n            this.selection = null;\n            const doc = element.ownerDocument;\n            const controls = doc.createElement(\"div\");\n            controls.className = \"bom-day-buttons\";\n            controls.setAttribute(\"role\", \"group\");\n            controls.setAttribute(\"aria-label\", \"Reporting day navigation\");\n\n            this.dateInput = doc.createElement(\"input\");\n            this.dateInput.type = \"date\";\n            this.dateInput.setAttribute(\"aria-label\", \"Reporting day\");\n            this.dateInput.addEventListener(\"change\", () => {\n                const date = this.dateInput.value;\n                if (date === reportingToday()) {\n                    this.select(todayKey);\n                } else if (this.keys.has(date)) {\n                    this.select(date);\n                } else {\n                    this.render();\n                }\n            });\n            controls.append(this.dateInput);\n\n            const addButton = (caption, tooltip, action) => {\n                const button = doc.createElement(\"button\");\n                button.type = \"button\";\n                button.textContent = caption;\n                button.title = tooltip;\n                button.addEventListener(\"click\", action);\n                controls.append(button);\n                return button;\n            };\n\n            this.today = addButton(\"Today\", \"Show today's date in Singapore\", () => this.select(todayKey));\n            this.previous = addButton(\"Previous\", \"Previous reporting day with actuals\", () => this.select(this.previousDay));\n            this.next = addButton(\"Next\", \"Next reporting day with actuals\", () => this.select(this.nextDay));\n            this.latest = addButton(\"Latest day\", \"Most recent reporting day with actuals\", () => this.select(null));\n            element.append(controls);\n            this.render();\n        }\n\n        update(options) {\n            const data = options.dataViews?.[0]?.categorical;\n            const dayValues = data?.categories?.[0]?.values;\n            const measure = role => data?.values?.find(value => value.source.roles?.[role]);\n            if (dayValues?.length) {\n                const available = measure(\"Availability\")?.values || [];\n                this.keys = new Set(dayValues);\n                this.reportedDays = dayValues\n                    .filter((value, index) => typeof value === \"string\" && isoDate.test(value) && Number(available[index]) === 1)\n                    .sort();\n                this.singleDay = measure(\"Period\")?.values?.[0] === \"Single day\";\n            }\n            if (options.jsonFilters !== undefined) {\n                const ownFilter = options.jsonFilters?.find(filter =>\n                    filter.target?.table === target.table && filter.target?.column === target.column\n                );\n                this.selection = ownFilter?.values?.[0] || null;\n            }\n            this.render();\n        }\n\n        select(key) {\n            if (!this.singleDay || key === undefined || (key !== null && !this.keys.has(key))) {\n                return;\n            }\n            this.selection = key;\n            const filter = key === null ? null : {\n                $schema: \"http://powerbi.com/product/schema#basic\",\n                target,\n                operator: \"In\",\n                values: [key],\n                filterType: 1\n            };\n            this.host.applyJsonFilter(filter, \"general\", \"filter\", key === null ? 1 : 0);\n            this.render();\n        }\n\n        render() {\n            const today = reportingToday();\n            const first = this.reportedDays[0];\n            const latest = this.reportedDays.at(-1);\n            const selected = this.selection === todayKey ? today : this.selection || latest;\n            this.previousDay = this.reportedDays.findLast(day => day < selected);\n            this.nextDay = this.reportedDays.find(day => day > selected);\n            this.dateInput.disabled = !this.singleDay || !first;\n            this.dateInput.min = first || \"\";\n            this.dateInput.max = latest > today ? latest : today;\n            this.dateInput.value = this.singleDay && selected ? selected : \"\";\n            this.today.disabled = !this.singleDay || !this.keys.has(todayKey);\n            this.previous.disabled = !this.singleDay || !this.previousDay;\n            this.next.disabled = !this.singleDay || !this.nextDay;\n            this.latest.disabled = !this.singleDay || !latest || !this.selection;\n        }\n    }\n\n    const plugin = {\n        name: \"BoMReportingDayNavigator\",\n        displayName: \"Reporting day navigation\",\n        class: \"DateNavigator\",\n        apiVersion: \"5.3.0\",\n        custom: true,\n        create: options => new DateNavigator(options)\n    };\n    if (window.powerbi) {\n        window.powerbi.visuals ||= {};\n        window.powerbi.visuals.plugins ||= {};\n        window.powerbi.visuals.plugins[plugin.name] = plugin;\n    }\n    return { default: plugin };\n})();\n\n",
+    "css": " .bom-day-buttons {display:flex;align-items:center;gap:5px;height:100%;font:12px 'Segoe UI',sans-serif;white-space:nowrap}\n.bom-day-buttons button,.bom-day-buttons input {box-sizing:border-box;border:1px solid #a7c0b5;border-radius:4px;background:#fff;color:#15342d;height:27px;font:inherit;padding:0 8px}\n.bom-day-buttons input {min-width:115px;width:122px}\n.bom-day-buttons button:not(:disabled):hover {border-color:#196a54;background:#edf3f0;cursor:pointer}\n.bom-day-buttons button:focus-visible,.bom-day-buttons input:focus-visible {outline:2px solid #196a54;outline-offset:1px}\n.bom-day-buttons button:disabled,.bom-day-buttons input:disabled {color:#667c72;background:#f5f7f6;border-color:#dce8e2}",
+    "iconBase64": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAUCAYAAACNiR0NAAAAkElEQVR4nNWV2w3AIAhFr8Yp3MspnMcp3Ms17BdNgwWJmiblSxGPF3y53jtOmj9KAxCenZjTktxWqqP2rXAVxuf6XRiHHq/ht8BWqslnArZSEXMa/DEnFfoKlGAWaOAOCpylJi08KNSUWWIHhRSopa2NiZsi1WlWX/XYSLus2U9uyvP5WTVieO7YgQGAO/0FXGMXQgH6JGT1AAAAAElFTkSuQmCC"
+  },
+  "stringResources": {},
+  "visualEntryPoint": "",
+  "externalJS": [],
+  "assets": {
+    "icon": "assets/icon.png"
+  }
+}

@@ -1,0 +1,142 @@
+/// Enter the SharePoint Online site URL. An empty value uses the included data.
+expression SharePointSiteUrl = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 523ad69e-059f-4624-9230-08fc416a309f
+
+	annotation PBI_ResultType = Text
+
+/// Library/folder path from the SharePoint site root; use library names as displayed by the connector.
+expression SharePointFolder = "Documents/BoM/2026" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: 2bfd5eab-f63d-4644-8932-a78ce1c2fff1
+
+	annotation PBI_ResultType = Text
+
+/// The fixed workbook name updated by the Power Automate flow.
+expression WorkbookName = "BoM Yield Data.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]
+	lineageTag: b9b03fcf-40c7-4698-9efd-a04fe03a96b6
+
+	annotation PBI_ResultType = Text
+
+expression EmbeddedWorkbook =
+		let
+		    Data = Binary.FromText(Text.Combine({
+		        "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"
+		    }), BinaryEncoding.Base64)
+		in
+		    Data
+	lineageTag: 9cf5b1c3-0e2e-4b24-87dc-617ec9836d76
+
+expression WorkbookTables =
+		let
+		    Site = Text.Trim(SharePointSiteUrl),
+		    Segments = List.Select(Text.Split(Text.Trim(SharePointFolder), "/"), each _ <> ""),
+		    Workbook = if Site = "" then EmbeddedWorkbook else
+		        let
+		            SiteContents = SharePoint.Contents(Site, [ApiVersion=15]),
+		            Folder = List.Accumulate(Segments, SiteContents, (Contents, Segment) => Contents{[Name=Segment]}[Content]),
+		            File = Folder{[Name=WorkbookName]}[Content]
+		        in
+		            File,
+		    Sheets = Excel.Workbook(Binary.Buffer(Workbook), null, true)
+		in
+		    Sheets
+	lineageTag: 198a69cd-7fa2-49c9-a59e-1b72ecc82d5e
+
+expression ValidatedActuals =
+		let
+		    Source = WorkbookTables{[Item="Actuals", Kind="Table"]}[Data],
+		    Fields = {"month","plant","slate","basis_code","day","component","actual_quantity","basis_quantity","actual_yield_pct","bom_yield_pct","sheet","block_header","source_row"},
+		    Selected = Table.SelectRows(Table.SelectColumns(Source, Fields), each List.NonNullCount(Record.FieldValues(_)) > 0),
+		    Typed = Table.TransformColumnTypes(Selected, {
+		        {"month", type text}, {"plant", type text}, {"slate", type text}, {"basis_code", type text}, {"day", type date},
+		        {"component", type text}, {"actual_quantity", type number}, {"basis_quantity", type number},
+		        {"actual_yield_pct", type number}, {"bom_yield_pct", type number}, {"sheet", type text},
+		        {"block_header", type text}, {"source_row", Int64.Type}}, "en-GB"),
+		    TextFields = {"month", "plant", "slate", "basis_code", "component", "sheet", "block_header"},
+		    Cleaned = Table.TransformColumns(Typed, List.Transform(TextFields, (key) => {key, each if _ = null then null else Text.Trim(_), type text})),
+		    Invalid = Table.SelectRows(Cleaned, each [day] = null or [basis_quantity] = null or [basis_quantity] <= 0
+		        or [source_row] = null or [actual_quantity] = null
+		        or List.AnyTrue(List.Transform(Record.ToList(Record.SelectFields(_, TextFields)), (value) => value = null or value = ""))),
+		    Verified = if Table.IsEmpty(Cleaned) then error "The Actuals table is empty."
+		        else if not Table.IsEmpty(Invalid) then error "The Actuals table has incomplete production rows or nonpositive feed."
+		        else Cleaned,
+		    WithRun = Table.AddColumn(Verified, "Run Key", each Text.Combine({Date.ToText([day], [Format="yyyy-MM-dd", Culture="en-GB"]), Text.Upper([sheet], "en-US"), Text.Upper([block_header], "en-US")}, "|"), type text),
+		    WithMode = Table.AddColumn(WithRun, "Mode Key", each ModeKey([plant], [slate], [basis_code]), type text),
+		    WithProduct = Table.AddColumn(WithMode, "Product Key", each Text.Upper([component], "en-US"), type text),
+		    DuplicateProducts = Table.SelectRows(Table.Group(WithProduct, {"Run Key", "Product Key"}, {{"Count", each Table.RowCount(_), Int64.Type}}), each [Count] <> 1)
+		in
+		    if Table.IsEmpty(DuplicateProducts) then WithProduct else error "The Actuals table contains a duplicate product in a production block."
+	lineageTag: c556f448-3e03-4fb7-a029-35ba7ab97fea
+
+expression ModeKey =
+		(unit as text, slate as text, basis as text) as text =>
+		    Text.FromBinary(Json.FromValue(List.Transform({unit, slate, basis}, each Text.Upper(Text.Trim(_), "en-US"))), TextEncoding.Utf8)
+	lineageTag: e03f11cc-16c7-40b9-ad8a-209f0ce1db9d
+
+expression ProductNames =
+		let
+		    Source = WorkbookTables{[Item="ProductGlossary", Kind="Table"]}[Data],
+		    Typed = Table.TransformColumnTypes(Table.SelectColumns(Source, {"Product code", "Short name"}), {{"Product code", type text}, {"Short name", type text}}),
+		    Usable = Table.SelectRows(Typed, each [Product code] <> null and Text.Trim([Product code]) <> "" and [Short name] <> null and Text.Trim([Short name]) <> ""),
+		    Cleaned = Table.TransformColumns(Usable, {{"Product code", each Text.Upper(Text.Trim(_), "en-US"), type text}, {"Short name", Text.Trim, type text}}),
+		    Distinct = Table.Distinct(Cleaned),
+		    Unique = Table.RowCount(Distinct) = Table.RowCount(Table.Distinct(Distinct, {"Product code"}))
+		in
+		    if Unique then Distinct else error "The product glossary has conflicting short names for one code."
+	lineageTag: 6346f908-ba52-43dc-a91f-38fae43841d4
+
+expression ModeReferences =
+		let
+		    Source = WorkbookTables{[Item="ModeRunRates", Kind="Table"]}[Data],
+		    Names = {"Unit", "Mode (slate)", "Feed basis", "Reference run rate (MT/day)"},
+		    Typed = Table.TransformColumnTypes(Table.SelectColumns(Source, Names), {{"Unit", type text}, {"Mode (slate)", type text}, {"Feed basis", type text}, {"Reference run rate (MT/day)", type number}}, "en-GB"),
+		    Active = Table.SelectRows(Typed, each [#"Reference run rate (MT/day)"] <> null),
+		    Invalid = Table.SelectRows(Active, each [#"Reference run rate (MT/day)"] <= 0 or List.AnyTrue(List.Transform(Record.ToList(Record.SelectFields(_, List.FirstN(Names, 3))), (text) => text = null or Text.Trim(text) = ""))),
+		    Verified = if Table.IsEmpty(Invalid) then Active else error "The mode run rates table contains an invalid reference.",
+		    Keyed = Table.AddColumn(Verified, "Mode Key", each ModeKey([Unit], [#"Mode (slate)"], [Feed basis]), type text),
+		    Distinct = Table.Distinct(Table.SelectColumns(Keyed, {"Mode Key", "Reference run rate (MT/day)"}))
+		in
+		    if Table.RowCount(Distinct) = Table.RowCount(Table.Distinct(Distinct, {"Mode Key"})) then Distinct
+		    else error "The mode run rates table contains conflicting references for a slate and feed basis."
+	lineageTag: c9e996fe-d015-41c5-89ba-f4a7ed07d6d3
+
+expression CoverageRows =
+		let
+		    Source = WorkbookTables{[Item="SourceCoverage", Kind="Table"]}[Data],
+		    Typed = Table.TransformColumnTypes(Table.SelectColumns(Source, {"workbook","month","exported_rows","active_blocks","excluded_blocks","balance_warnings"}), {{"workbook", type text}, {"month", type text}, {"exported_rows", Int64.Type}, {"active_blocks", Int64.Type}, {"excluded_blocks", Int64.Type}, {"balance_warnings", Int64.Type}}),
+		    Rows = Table.SelectRows(Typed, each [month] <> null and Text.Trim([month]) <> "")
+		in
+		    if Table.RowCount(Rows) = Table.RowCount(Table.Distinct(Rows, {"month"})) then Rows else error "SourceCoverage must list one source workbook per reporting month."
+	lineageTag: e12d9631-5421-4a6c-b033-7cf6c9ffeb2a
+
+expression ModeRows =
+		let
+		    ModeColumns = Table.SelectColumns(ValidatedActuals, {"Mode Key","plant","slate","basis_code"}),
+		    ByMode = Table.Group(ModeColumns, {"Mode Key"}, {{"Fields", each Table.First(_), type record}}),
+		    Names = Table.ExpandRecordColumn(ByMode, "Fields", {"plant","slate","basis_code"}),
+		    SlateKey = Table.AddColumn(Names, "Slate Key", each Text.Upper([slate], "en-US"), type text),
+		    BasisKey = Table.AddColumn(SlateKey, "Basis Key", each Text.Upper([basis_code], "en-US"), type text),
+		    SlateNames = Table.ExpandTableColumn(Table.NestedJoin(BasisKey, {"Slate Key"}, ProductNames, {"Product code"}, "Slate"), "Slate", {"Short name"}, {"Slate Short"}),
+		    BasisNames = Table.ExpandTableColumn(Table.NestedJoin(SlateNames, {"Basis Key"}, ProductNames, {"Product code"}, "Basis"), "Basis", {"Short name"}, {"Basis Short"}),
+		    Labels = Table.AddColumn(BasisNames, "Slate and feed basis", each ([Slate Short] ?? [slate]) & " / " & ([Basis Short] ?? [basis_code]), type text),
+		    Reference = Table.NestedJoin(Labels, {"Mode Key"}, ModeReferences, {"Mode Key"}, "Benchmark"),
+		    Expanded = Table.ExpandTableColumn(Reference, "Benchmark", {"Reference run rate (MT/day)"})
+		in
+		    Expanded
+	lineageTag: ba0e92e9-eceb-46b6-9a86-c52179e547c5
+
+expression CalendarRows =
+		let
+		    Start = Date.StartOfYear(List.Min(ValidatedActuals[day])),
+		    Latest = List.Max(ValidatedActuals[day]),
+		    Today = Date.From(DateTimeZone.RemoveZone(DateTimeZone.SwitchZone(DateTimeZone.FixedUtcNow(), 8))),
+		    Finish = Date.EndOfYear(List.Max({Latest, Today})),
+		    Days = List.Dates(Start, Duration.Days(Finish - Start) + 1, #duration(1,0,0,0)),
+		    Dates = Table.FromColumns({Days}, type table [Date=date]),
+		    MonthStart = Table.AddColumn(Dates, "Month Start", each Date.StartOfMonth([Date]), type date),
+		    Month = Table.AddColumn(MonthStart, "Month", each Date.ToText([Date], [Format="MMM yyyy", Culture="en-GB"]), type text),
+		    Year = Table.AddColumn(Month, "Year", each Date.Year([Date]), Int64.Type)
+		in
+		    Year
+	lineageTag: ac3779e5-1258-4a48-9e39-d5457e4cf466
+

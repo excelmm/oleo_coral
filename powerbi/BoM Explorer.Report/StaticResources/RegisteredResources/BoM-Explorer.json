@@ -1,0 +1,40 @@
+{
+  "name": "BoM Explorer",
+  "dataColors": [
+    "#237B60",
+    "#5C7CB7",
+    "#BE7948",
+    "#A36C9B",
+    "#78A753",
+    "#BD9A44",
+    "#3897A1",
+    "#DB795E",
+    "#425E77",
+    "#A9AD67",
+    "#9A8398",
+    "#587C72"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#15342D",
+  "tableAccent": "#196A54",
+  "good": "#196A54",
+  "neutral": "#C79B45",
+  "bad": "#B45650",
+  "textClasses": {
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#15342D"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 13,
+      "color": "#15342D"
+    },
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 20,
+      "color": "#196A54"
+    }
+  }
+}

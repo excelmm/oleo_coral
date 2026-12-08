@@ -1,0 +1,77 @@
+table Mode
+	lineageTag: 4fa1d0c7-8fcc-510d-b516-5a28daf0bb2b
+
+	column 'Mode Key'
+		dataType: string
+		isHidden
+		lineageTag: d4bbd87b-1229-5638-a606-612d78076ffb
+		summarizeBy: none
+		sourceColumn: Mode Key
+
+	column Unit
+		dataType: string
+		isHidden
+		lineageTag: 5a8ae09a-94e5-5630-ab15-6af0c94ce58b
+		summarizeBy: none
+		sourceColumn: plant
+
+	column Slate
+		dataType: string
+		lineageTag: d05bf98d-4367-5071-8bb2-ba7d5457034d
+		summarizeBy: none
+		sourceColumn: slate
+
+	column 'Feed Basis'
+		dataType: string
+		lineageTag: 972e4513-b322-5fd5-a2c8-44f19ea48bc4
+		summarizeBy: none
+		sourceColumn: basis_code
+
+	column 'Slate Key'
+		dataType: string
+		isHidden
+		lineageTag: d0c2ca7b-8e93-52e3-bb67-8d5a6b1363b1
+		summarizeBy: none
+		sourceColumn: Slate Key
+
+	column 'Mode Label'
+		dataType: string
+		lineageTag: 7f1fb86d-d57d-5801-b737-78bb4b1bbb76
+		summarizeBy: none
+		sourceColumn: Slate and feed basis
+
+	column 'Reference MT per day'
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 366e195b-38f3-50a1-a029-6c66534b29d9
+		summarizeBy: none
+		sourceColumn: Reference run rate (MT/day)
+
+	column 'Basis Key'
+		dataType: string
+		lineageTag: 318c7dfd-ed53-4def-86f4-8ea829741e87
+		summarizeBy: none
+		sourceColumn: Basis Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Slate Short'
+		dataType: string
+		lineageTag: dce9cc1b-646a-46ee-9474-ed74ab43dace
+		summarizeBy: none
+		sourceColumn: Slate Short
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Basis Short'
+		dataType: string
+		lineageTag: d71cbfff-0e03-4dd5-ba0e-fbff2f5bf741
+		summarizeBy: none
+		sourceColumn: Basis Short
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Mode = m
+		mode: import
+		source = ModeRows
+

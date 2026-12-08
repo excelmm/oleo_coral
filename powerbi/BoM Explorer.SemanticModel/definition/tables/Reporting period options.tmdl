@@ -1,0 +1,14 @@
+table 'Reporting period options'
+	isHidden
+	lineageTag: f6526e3c-3822-5a7e-925e-9c5fb7a8645b
+
+	column Period
+		dataType: string
+		lineageTag: ecf3c80c-fe5d-59dc-a97f-81000e2c08da
+		summarizeBy: none
+		sourceColumn: [Period]
+
+	partition 'Reporting period options' = calculated
+		mode: import
+		source = DATATABLE("Period", STRING, {{"Single day"}, {"Pick dates"}, {"Date range"}, {"All dates"}})
+

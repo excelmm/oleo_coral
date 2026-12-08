@@ -1,0 +1,522 @@
+table 'Yield measures'
+	lineageTag: 95f0729d-6c95-550a-b3f5-feda26dbe7f0
+
+	measure 'Latest reporting day' = CALCULATE(MAX(Runs[Reporting Day]), REMOVEFILTERS())
+		formatString: dd mmm yyyy
+		lineageTag: 8388032d-bfb7-5b1a-955e-f890eb225683
+
+	measure 'Period kind' = SELECTEDVALUE('Reporting period options'[Period], SELECTEDVALUE('Period default'[Period], "Single day"))
+		isHidden
+		lineageTag: db7c0c7c-5a8a-5837-b64b-1411b0f93913
+
+	measure 'Date in selected period' =
+			VAR ReportingDay = SELECTEDVALUE('Calendar'[Date])
+			VAR PeriodKind = [Period kind]
+			VAR Latest = [Latest reporting day]
+			VAR TodaySg = INT(UTCNOW() + TIME(8, 0, 0))
+			VAR Previous = CALCULATE(MAX(Runs[Reporting Day]), REMOVEFILTERS(), Runs[Reporting Day] < Latest)
+			RETURN
+			    INT(
+			        NOT ISBLANK(ReportingDay) &&
+			        SWITCH(
+			            PeriodKind,
+			            "Single day", ReportingDay = [Navigation reporting day],
+			            "Latest day", ReportingDay = Latest,
+			            "Today (SG)", ReportingDay = TodaySg,
+			            "Before latest day", ReportingDay = Previous,
+			            "Pick dates", CONTAINS(VALUES('Date selection'[Reporting Day]), 'Date selection'[Reporting Day], ReportingDay),
+			            "Date range", CONTAINS(VALUES('Range selection'[Reporting Day]), 'Range selection'[Reporting Day], ReportingDay),
+			            "All dates", TRUE(),
+			            FALSE()
+			        )
+			    )
+		isHidden
+		lineageTag: 1a5ec39b-79a5-5474-8b1d-ea6107a4dd8b
+
+	measure 'Period days' = COUNTROWS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1))
+		formatString: #,0
+		isHidden
+		lineageTag: fa8920fe-6dfe-522d-bf97-53b1366e65f3
+
+	measure 'Period first day' = MINX(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1), 'Calendar'[Date])
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: ed4a6fe7-118d-5738-bc93-cc1388775f6a
+
+	measure 'Period last day' = MAXX(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1), 'Calendar'[Date])
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 5a941d52-a30d-5001-97d9-3125e6b4ee96
+
+	measure 'Reporting period' =
+			VAR FirstDay = [Period first day]
+			VAR LastDay = [Period last day]
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        [Period kind] = "Single day" && NOT ISBLANK([Navigation reporting day]), FORMAT([Navigation reporting day], "dd mmm yyyy"),
+			        ISBLANK(FirstDay), "Choose reporting dates",
+			        FirstDay = LastDay, FORMAT(FirstDay, "dd mmm yyyy"),
+			        FORMAT(FirstDay, "dd mmm yyyy") & " – " & FORMAT(LastDay, "dd mmm yyyy")
+			    )
+		lineageTag: b637c344-6c0a-55fb-83a6-811ab0847afc
+
+	measure 'Feed kg' = CALCULATE(SUM(Runs[Feed kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: 53c57a39-3395-510c-952b-9d21cd33d94b
+
+	measure 'Output kg' = CALCULATE(SUM(Output[Output kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: aa8912e0-0e31-5ba0-91e9-b26eba248849
+
+	measure 'Reported days' = CALCULATE(DISTINCTCOUNT(Runs[Reporting Day]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: 4de45bdf-4c77-5a74-8183-294f5a0960f2
+
+	measure 'Production blocks' = CALCULATE(COUNTROWS(Runs), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: 31896f18-d606-547c-a275-c0a8fa1414f5
+
+	measure 'Units reporting' = CALCULATE(DISTINCTCOUNT(Runs[Unit]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: 030cf884-3a30-5c08-a9fa-546fb4d78721
+
+	measure 'Output rows' = CALCULATE(COUNTROWS(Output), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		lineageTag: 055d1b0b-6ed3-5f12-bd62-71bf968f8b4b
+
+	measure 'Benchmark rows' = CALCULATE(COUNT(Output[Benchmark Output kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0
+		isHidden
+		lineageTag: 8a0f8fd5-382d-5f80-869a-2d6011a4a1f5
+
+	measure 'Benchmark output kg' = CALCULATE(SUM(Output[Benchmark Output kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Date in selected period] = 1)))
+		formatString: #,0.0
+		isHidden
+		lineageTag: d283bb23-628f-55bd-9e3a-10e2141f8698
+
+	measure 'Coverage status' =
+			VAR Reporting = COALESCE([Reported days], 0)
+			VAR Selected = COALESCE([Period days], 0)
+			VAR Units = COALESCE([Units reporting], 0)
+			VAR AllUnits = CALCULATE(DISTINCTCOUNT(Unit[Unit]), REMOVEFILTERS(Unit))
+			RETURN
+			    FORMAT(Reporting, "0") & " of " & FORMAT(Selected, "0") & " days with actuals   |   " &
+			    FORMAT(Units, "0") & " of " & FORMAT(AllUnits, "0") & " units reporting"
+		lineageTag: 68922807-906f-5c01-a512-87b1dab4433c
+
+	measure 'Latest and refresh' =
+			"Latest data " & FORMAT([Latest reporting day], "dd mmm yyyy") &
+			"   |   Loaded " & FORMAT(MAX('Refresh info'[Loaded at]), "dd mmm yyyy HH:mm") & " SGT" &
+			"   |   " & SELECTEDVALUE('Refresh info'[Data source])
+		lineageTag: ab9d0210-c7df-5bc5-b52f-f8917136b287
+
+	/// Total product output divided by feed counted once per selected production block.
+	measure 'Actual yield' = DIVIDE([Output kg], [Feed kg])
+		formatString: 0.0%
+		lineageTag: 2da31943-c8fc-573f-9be5-835c24b8f84e
+
+	measure 'Comparable product BoM' =
+			VAR Blocks = [Production blocks]
+			RETURN IF(Blocks > 0 && [Benchmark rows] = Blocks, DIVIDE([Benchmark output kg], [Feed kg]))
+		formatString: 0.0%
+		isHidden
+		lineageTag: 4c59c1a2-a218-569b-9474-3c81ca971380
+
+	/// Feed-weighted reference. Missing references in any selected block leave that product blank.
+	measure 'BoM yield' =
+			IF(
+			    HASONEVALUE(Product[Product Key]),
+			    [Comparable product BoM],
+			    VAR ProductsWithOutput =
+			        FILTER(ADDCOLUMNS(VALUES(Product[Product Key]), "@Actual", [Output kg], "@BoM", [Comparable product BoM]), NOT ISBLANK([@Actual]))
+			    RETURN
+			        IF(
+			            COUNTROWS(ProductsWithOutput) > 0 &&
+			            ISEMPTY(FILTER(ProductsWithOutput, ISBLANK([@BoM]))),
+			            SUMX(ProductsWithOutput, [@BoM])
+			        )
+			)
+		formatString: 0.0%
+		lineageTag: 1d0ea0ee-557f-5de3-8b78-093f832812a0
+
+	measure 'BoM incomplete products' =
+			VAR ActiveProducts = FILTER(ADDCOLUMNS(VALUES(Product[Product Key]), "@Actual", [Output kg], "@BoM", [Comparable product BoM]), NOT ISBLANK([@Actual]))
+			RETURN COALESCE(COUNTROWS(FILTER(ActiveProducts, ISBLANK([@BoM]))), 0)
+		formatString: #,0
+		isHidden
+		lineageTag: d283de07-93f4-519d-80b2-e97f5743eed0
+
+	measure 'BoM comparable products' =
+			VAR ActiveProducts = FILTER(ADDCOLUMNS(VALUES(Product[Product Key]), "@Actual", [Output kg], "@BoM", [Comparable product BoM]), NOT ISBLANK([@Actual]))
+			RETURN COALESCE(COUNTROWS(FILTER(ActiveProducts, NOT ISBLANK([@BoM]))), 0)
+		formatString: #,0
+		isHidden
+		lineageTag: ef852283-17de-5709-9fdd-047a3444fb51
+
+	measure Quantity =
+			VAR Tonnes = DIVIDE([Output kg], 1000)
+			RETURN IF(SELECTEDVALUE(Quantity[Output], "Average MT/day") = "Total MT", Tonnes, DIVIDE(Tonnes, [Reported days]))
+		lineageTag: 517d9163-bb6a-570a-b717-367fed0276bb
+
+		formatStringDefinition = IF(SELECTEDVALUE(Quantity[Output], "Average MT/day") = "Total MT", "#,0.0 ""MT""", "#,0.0 ""MT/day""")
+
+	measure 'Run rate' = DIVIDE([Feed kg], [Reported days] * 1000)
+		formatString: #,0.0
+		lineageTag: 2b6c770e-c94e-5c3e-ab24-75b30cc0abea
+
+	measure 'Reference run rate' = IF([Production blocks] > 0, SELECTEDVALUE(Mode[Reference MT per day]))
+		formatString: #,0.0
+		lineageTag: 3bd0acb9-ac3b-5118-9eb0-b33754c6ae79
+
+	measure 'Reference achievement' = DIVIDE([Run rate], [Reference run rate])
+		formatString: 0.0%
+		lineageTag: 0693016a-026d-5abf-aa12-da8d942ac13c
+
+	measure 'Chosen mode key' =
+			VAR ExplicitMode = SELECTEDVALUE('Mode picker'[Mode Key])
+			VAR AvailableModes =
+			    FILTER(
+			        ADDCOLUMNS(VALUES(Mode[Mode Key]), "@Feed", [Feed kg], "@Slate", CALCULATE(MIN(Mode[Slate])), "@Basis", CALCULATE(MIN(Mode[Feed Basis]))),
+			        [@Feed] > 0
+			    )
+			VAR HighestFeed = TOPN(1, AvailableModes, [@Feed], DESC, [@Slate], ASC, [@Basis], ASC, Mode[Mode Key], ASC)
+			RETURN
+			    IF(
+			        NOT ISBLANK(ExplicitMode) && CONTAINS(AvailableModes, Mode[Mode Key], ExplicitMode),
+			        ExplicitMode,
+			        MAXX(HighestFeed, Mode[Mode Key])
+			    )
+		isHidden
+		lineageTag: 5c8e87d1-d1d7-5f66-8298-a3d451112acd
+
+	measure 'Picker feed' = CALCULATE([Feed kg], KEEPFILTERS(TREATAS(VALUES('Mode picker'[Mode Key]), Mode[Mode Key])))
+		isHidden
+		lineageTag: 788c2215-7c63-5c22-897d-6cda8a669aa6
+
+	measure 'Selected Actual yield' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Actual yield], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: 0.0%
+		lineageTag: fd85db92-d279-5d0d-8756-b3583476b4e4
+
+	measure 'Selected BoM yield' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([BoM yield], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: 0.0%
+		lineageTag: 710eafae-ec25-5f32-96af-c7117869f3be
+
+	measure 'Selected Comparable product BoM' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Comparable product BoM], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: 0.0%
+		isHidden
+		lineageTag: c486b478-4a03-5378-910f-7d4de9349cc4
+
+	measure 'Selected Quantity' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Quantity], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		lineageTag: c8c427e0-5035-51b9-b547-1ffc59d94270
+
+		formatStringDefinition = IF(SELECTEDVALUE(Quantity[Output], "Average MT/day") = "Total MT", "#,0.0 ""MT""", "#,0.0 ""MT/day""")
+
+	measure 'Selected Output kg' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Output kg], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		isHidden
+		lineageTag: c1272e24-b93a-5824-8d3e-e525526f4bd7
+
+	measure 'Selected Feed kg' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Feed kg], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		lineageTag: 24a05d85-9b05-51d4-ab5c-d1e097284af8
+
+	measure 'Selected Reported days' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Reported days], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		lineageTag: ee23edd4-bac2-5b0f-8c4f-24c4c7d3a034
+
+	measure 'Selected Production blocks' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Production blocks], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		lineageTag: a5d38c6b-c077-50fa-9fd9-9ac5ba173e9a
+
+	measure 'Selected Run rate' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Run rate], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0.0
+		lineageTag: b5e63f2b-6592-5c26-a633-84d47384f7ae
+
+	measure 'Selected Reference run rate' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Reference run rate], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0.0
+		lineageTag: b7985efa-087d-5b22-b19f-6332e2be83f9
+
+	measure 'Selected Reference achievement' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([Reference achievement], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: 0.0%
+		lineageTag: 97c2b46f-ea51-56a6-aabc-b56fc374a073
+
+	measure 'Selected BoM incomplete products' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([BoM incomplete products], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		isHidden
+		lineageTag: c08aa267-eb07-5278-8c7e-f783bef5f1f0
+
+	measure 'Selected BoM comparable products' =
+			VAR ModeKey = [Chosen mode key]
+			RETURN IF(NOT ISBLANK(ModeKey), CALCULATE([BoM comparable products], KEEPFILTERS(TREATAS({ModeKey}, Mode[Mode Key]))))
+		formatString: #,0
+		isHidden
+		lineageTag: a24ea09a-9fde-5d26-87e0-240e8b7db088
+
+	measure 'Selected mode' =
+			VAR ActiveMode = [Chosen mode key]
+			VAR Label = LOOKUPVALUE(Mode[Mode Label], Mode[Mode Key], ActiveMode)
+			RETURN IF(ISBLANK(ActiveMode), "No actual yields on selected dates", Label)
+		lineageTag: 0551f2df-cfb2-5741-af6d-6ed187b31b30
+
+	measure 'Selected mode status' =
+			VAR Feed = [Selected Feed kg]
+			VAR DaysRun = [Selected Reported days]
+			VAR Rate = [Selected Run rate]
+			VAR Reference = [Selected Reference run rate]
+			VAR Achievement = [Selected Reference achievement]
+			RETURN
+			    IF(
+			        NOT ISBLANK(Feed),
+			        FORMAT(Feed, "#,0") & " kg feed   |   " & FORMAT(DaysRun, "0") & IF(DaysRun = 1, " day", " days") &
+			        "   |   " & FORMAT(Rate, "#,0.0") & " MT/day" &
+			        IF(NOT ISBLANK(Reference), "   |   " & FORMAT(Achievement, "0.0%") & " of ref."),
+			        UNICHAR(160)
+			    )
+		lineageTag: 715e71ab-e2a1-5872-9fb2-f14b83c87b01
+
+	measure 'Benchmark status' =
+			VAR Missing = [Selected BoM incomplete products]
+			RETURN
+			    IF(
+			        SELECTEDVALUE(Benchmark[Reference], "Hide BoM") = "Show BoM" && Missing > 0,
+			        IF([Selected BoM comparable products] > 0, "Partial BoM reference", "No comparable BoM reference"),
+			        UNICHAR(160)
+			    )
+		lineageTag: a6dcbf40-d017-563c-a715-77253074c3db
+
+	measure 'Display benchmark' = IF(SELECTEDVALUE(Benchmark[Reference], "Hide BoM") = "Show BoM", [Selected BoM yield])
+		formatString: 0.0%
+		lineageTag: 5a97bc60-d9b8-5797-aa0d-efc03a6c4f27
+
+	measure 'Chart yield' =
+			SWITCH(
+			    SELECTEDVALUE('Yield series'[Series]),
+			    "Actual", [Selected Actual yield],
+			    "BoM", IF(SELECTEDVALUE(Benchmark[Reference], "Hide BoM") = "Show BoM", [Selected Comparable product BoM])
+			)
+		formatString: 0.0%
+		lineageTag: 24938113-9951-5309-8005-86d455a2a4d3
+
+	measure 'Yield chart ceiling' =
+			VAR ModeSet = CALCULATETABLE(VALUES(Mode[Mode Key]), REMOVEFILTERS(Unit), REMOVEFILTERS(Mode), REMOVEFILTERS(Product))
+			VAR Peak =
+			    MAXX(
+			        ModeSet,
+			        VAR Actual = CALCULATE([Actual yield], REMOVEFILTERS(Unit), REMOVEFILTERS(Product))
+			        VAR Reference = CALCULATE(SUMX(VALUES(Product[Product Key]), [Comparable product BoM]), REMOVEFILTERS(Unit), REMOVEFILTERS(Product))
+			        RETURN MAX(Actual, Reference)
+			    )
+			RETURN MAX(1, CEILING(Peak, 0.05))
+		formatString: 0.0%
+		isHidden
+		lineageTag: 0abb78a3-f127-5ef9-b2d4-79359eb21083
+
+	measure 'Overview product visibility' =
+			VAR ActiveMode = [Chosen mode key]
+			VAR CurrentProduct = SELECTEDVALUE(Product[Product Key])
+			VAR MainProduct = LOOKUPVALUE(Mode[Slate Key], Mode[Mode Key], ActiveMode)
+			VAR OutputKg = [Selected Output kg]
+			VAR CoProducts =
+			    FILTER(
+			        ADDCOLUMNS(ALL(Product), "@OutputKg", [Selected Output kg]),
+			        Product[Product Key] <> MainProduct && NOT ISBLANK([@OutputKg])
+			    )
+			VAR TopThree = TOPN(3, CoProducts, [@OutputKg], DESC, Product[Product Key], ASC)
+			RETURN
+			    INT(
+			        NOT ISBLANK(OutputKg) &&
+			        (SELECTEDVALUE('Product display'[Products], "All products") = "All products" ||
+			         CurrentProduct = MainProduct || CONTAINS(TopThree, Product[Product Key], CurrentProduct))
+			    )
+		isHidden
+		lineageTag: 75e8e021-644e-5810-95b8-56dd8117c97f
+
+	measure 'Overview product order' =
+			VAR ProductKey = SELECTEDVALUE(Product[Product Key])
+			VAR MainProduct = LOOKUPVALUE(Mode[Slate Key], Mode[Mode Key], [Chosen mode key])
+			RETURN IF(ISBLANK([Selected Output kg]), BLANK(), IF(ProductKey = MainProduct, 1, 0) + [Selected Actual yield])
+		isHidden
+		lineageTag: 7d6083c7-ff48-5c98-891f-a38ed670dfcc
+
+	measure 'Detail product visibility' = INT(NOT ISBLANK([Selected Output kg]))
+		isHidden
+		lineageTag: f812aa88-49d8-52b1-898d-968920c17297
+
+	measure 'Run row visible' = INT([Production blocks] > 0)
+		isHidden
+		lineageTag: bf7a51ec-0ba3-5910-8657-f4625cb05d3e
+
+	measure 'Trend Actual yield' =
+			VAR ActiveMode = CALCULATE([Chosen mode key], REMOVEFILTERS('Calendar'))
+			RETURN IF(NOT ISBLANK(ActiveMode), CALCULATE([Actual yield], KEEPFILTERS(TREATAS({ActiveMode}, Mode[Mode Key]))))
+		formatString: 0.0%
+		lineageTag: e2d7d1e9-3762-5192-946e-1a3591ae9052
+
+	measure 'Trend BoM yield' =
+			VAR ActiveMode = CALCULATE([Chosen mode key], REMOVEFILTERS('Calendar'))
+			RETURN IF(NOT ISBLANK(ActiveMode), CALCULATE([BoM yield], KEEPFILTERS(TREATAS({ActiveMode}, Mode[Mode Key]))))
+		formatString: 0.0%
+		lineageTag: 4183039c-756f-5b94-80ec-6281dc9eb5fe
+
+	measure 'Trend product visibility' = INT(NOT ISBLANK([Trend Actual yield]))
+		isHidden
+		lineageTag: 15c52669-add3-5512-bf76-43cd6994d606
+
+	measure 'Navigation reporting day' =
+			VAR DayKey = SELECTEDVALUE('Day navigation'[Day key])
+			RETURN
+			    SWITCH(
+			        TRUE(),
+			        ISBLANK(DayKey), [Latest reporting day],
+			        DayKey = "Today", INT(UTCNOW() + TIME(8, 0, 0)),
+			        DATE(VALUE(LEFT(DayKey, 4)), VALUE(MID(DayKey, 6, 2)), VALUE(RIGHT(DayKey, 2)))
+			    )
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 725561a8-0081-5106-b28c-db411e330132
+
+	measure 'Navigation availability' = MAX('Day navigation'[Has actuals])
+		isHidden
+		lineageTag: 1be5c3cf-5852-5fb4-aace-2b947868da01
+
+	measure 'Output (MT)' = DIVIDE([Output kg], 1000)
+		formatString: #,0.0
+		lineageTag: d2653480-ef23-4d02-a5c5-e14079b779ac
+
+	/// Use the selected unit, or start with the unit with the most output in the reporting period.
+	measure 'Breakdown unit' =
+			VAR SelectedUnit = COALESCE(SELECTEDVALUE(Unit[Unit]), SELECTEDVALUE('Mode picker'[Unit]))
+			VAR UnitsWithOutput =
+			    FILTER(
+			        ADDCOLUMNS(VALUES(Unit[Unit]), "@Output", CALCULATE([Output kg], REMOVEFILTERS(Product))),
+			        NOT ISBLANK([@Output])
+			    )
+			RETURN COALESCE(SelectedUnit, MAXX(TOPN(1, UnitsWithOutput, [@Output], DESC, Unit[Unit], ASC), Unit[Unit]))
+		isHidden
+		lineageTag: 744cdb4b-c478-4bef-b30b-a573b5cc58dc
+
+	measure 'Breakdown picker feed' = CALCULATE([Feed kg], TREATAS(VALUES('Mode picker'[Mode Key]), Mode[Mode Key]))
+		formatString: #,0
+		isHidden
+		lineageTag: 95794724-0197-4204-957f-7a33a1e69f63
+
+	/// Use all modes if a previous choice has no feed for the current unit and period.
+	measure 'Breakdown mode key' =
+			VAR SelectedMode = SELECTEDVALUE('Mode picker'[Mode Key])
+			RETURN
+			    IF(
+			        ISFILTERED('Mode picker'[Slate and Feed Basis]) &&
+			        NOT ISBLANK(SelectedMode) &&
+			        SELECTEDVALUE('Mode picker'[Unit]) = [Breakdown unit] &&
+			        [Breakdown picker feed] > 0,
+			        SelectedMode
+			    )
+		isHidden
+		lineageTag: 3fde1db9-29b8-4f6b-9871-8eeaedb78d78
+
+	measure 'Breakdown output (MT)' =
+			VAR DetailUnit = [Breakdown unit]
+			VAR DetailMode = [Breakdown mode key]
+			RETURN
+			    IF(
+			        NOT ISBLANK(DetailUnit),
+			        CALCULATE(
+			            [Output (MT)],
+			            KEEPFILTERS(Unit[Unit] = DetailUnit),
+			            KEEPFILTERS(FILTER(VALUES(Mode[Mode Key]), ISBLANK(DetailMode) || Mode[Mode Key] = DetailMode))
+			        )
+			    )
+		formatString: #,0.0
+		isHidden
+		lineageTag: 37c247b9-98de-44c5-952d-f14769f8cf07
+
+	measure 'Breakdown actual yield' =
+			VAR DetailUnit = [Breakdown unit]
+			VAR DetailMode = [Breakdown mode key]
+			RETURN
+			    IF(
+			        NOT ISBLANK(DetailUnit),
+			        CALCULATE(
+			            [Actual yield],
+			            KEEPFILTERS(Unit[Unit] = DetailUnit),
+			            KEEPFILTERS(FILTER(VALUES(Mode[Mode Key]), ISBLANK(DetailMode) || Mode[Mode Key] = DetailMode))
+			        )
+			    )
+		formatString: 0.0%
+		isHidden
+		lineageTag: 7abd463a-c028-4828-a2b3-8086606e1653
+
+	measure 'Breakdown BoM yield' =
+			VAR DetailUnit = [Breakdown unit]
+			VAR DetailMode = [Breakdown mode key]
+			RETURN
+			    IF(
+			        NOT ISBLANK(DetailUnit),
+			        CALCULATE(
+			            [BoM yield],
+			            KEEPFILTERS(Unit[Unit] = DetailUnit),
+			            KEEPFILTERS(FILTER(VALUES(Mode[Mode Key]), ISBLANK(DetailMode) || Mode[Mode Key] = DetailMode))
+			        )
+			    )
+		formatString: 0.0%
+		isHidden
+		lineageTag: 886f8446-836e-460c-8d07-4dbe338148c4
+
+	measure 'Breakdown product visible' = INT(NOT ISBLANK([Breakdown output (MT)]))
+		formatString: 0
+		isHidden
+		lineageTag: dba1045f-4e2f-4dbb-bd82-d6faf882a06c
+
+	measure 'Breakdown scope' =
+			VAR DetailUnit = [Breakdown unit]
+			VAR DetailMode = [Breakdown mode key]
+			RETURN
+			    IF(
+			        ISBLANK(DetailUnit),
+			        "No actual output in this period",
+			        DetailUnit & "  |  " &
+			        IF(
+			            ISBLANK(DetailMode),
+			            "All modes",
+			            SELECTEDVALUE('Mode picker'[Slate and Feed Basis])
+			        )
+			    )
+		isHidden
+		lineageTag: a2a9f9e0-25ba-479f-93da-72731262fd69
+
+	column 'Metric Group'
+		dataType: string
+		isHidden
+		lineageTag: 0f19ed75-3932-538d-9c6b-0474ab87d6cd
+		summarizeBy: none
+		sourceColumn: Metric Group
+
+	partition 'Yield measures' = m
+		mode: import
+		source = #table(type table [#"Metric Group"=text], {{"Yields"}})
+

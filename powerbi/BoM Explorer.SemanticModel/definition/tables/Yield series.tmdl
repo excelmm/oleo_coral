@@ -1,0 +1,14 @@
+table 'Yield series'
+	isHidden
+	lineageTag: cc467829-21f0-5f28-a54c-ce4519e634f2
+
+	column Series
+		dataType: string
+		lineageTag: fa93af5c-ba98-5958-b778-f0213f0b011d
+		summarizeBy: none
+		sourceColumn: Series
+
+	partition 'Yield series' = m
+		mode: import
+		source = #table(type table [Series=text], {{"Actual"}, {"BoM"}})
+

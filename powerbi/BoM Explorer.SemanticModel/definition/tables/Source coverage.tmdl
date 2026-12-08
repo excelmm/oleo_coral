@@ -1,0 +1,47 @@
+table 'Source coverage'
+	lineageTag: 29c08ea0-0012-56f7-ac59-426040eac411
+
+	column Workbook
+		dataType: string
+		lineageTag: 1859f439-2798-5aa5-b26a-2ec7ad5ded9c
+		summarizeBy: none
+		sourceColumn: workbook
+
+	column 'Reporting month'
+		dataType: string
+		lineageTag: 47fa25b0-c1f4-5edd-8cec-e4adb6142c5a
+		summarizeBy: none
+		sourceColumn: month
+
+	column Rows
+		dataType: int64
+		formatString: #,0
+		lineageTag: 37258b76-6174-5c9e-9030-9d9ffe61b9af
+		summarizeBy: none
+		sourceColumn: exported_rows
+
+	column 'Active blocks'
+		dataType: int64
+		formatString: #,0
+		lineageTag: d107ce65-dfca-5527-8d48-a412a1801690
+		summarizeBy: none
+		sourceColumn: active_blocks
+
+	column 'Excluded blocks'
+		dataType: int64
+		formatString: #,0
+		lineageTag: d7767ed5-0dc5-52ad-bde8-e29eb76f12d5
+		summarizeBy: none
+		sourceColumn: excluded_blocks
+
+	column 'Balance warnings'
+		dataType: int64
+		formatString: #,0
+		lineageTag: 54f9e06b-05ba-5d57-b9ee-110845314ce9
+		summarizeBy: none
+		sourceColumn: balance_warnings
+
+	partition 'Source coverage' = m
+		mode: import
+		source = CoverageRows
+
