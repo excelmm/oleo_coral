@@ -43,7 +43,21 @@ table Product
 		summarizeBy: none
 		sourceColumn: Name count
 
+	column 'Output category'
+		dataType: string
+		lineageTag: 63e73fbf-54a9-4573-b23d-5eae5dc44277
+		summarizeBy: none
+		sourceColumn: Output category
+		sortByColumn: 'Output category order'
+
 		annotation SummarizationSetBy = Automatic
+
+	column 'Output category order'
+		dataType: int64
+		isHidden
+		lineageTag: 1a3d1d1d-a816-4a2d-ac76-ebaa6b69300f
+		summarizeBy: none
+		sourceColumn: Output category order
 
 	partition Product = m
 		mode: import
@@ -51,8 +65,11 @@ table Product
 				let
 				    Codes = Table.Group(Table.SelectColumns(ValidatedActuals, {"Product Key", "component"}), {"Product Key"}, {{"Code", each List.First([component]), type text}}),
 				    Named = Table.NestedJoin(Codes, {"Product Key"}, ProductNames, {"Product code"}, "Glossary"),
-				    Expanded = Table.ExpandTableColumn(Named, "Glossary", {"Short name"}),
-				    Label = Table.AddColumn(Expanded, "Product", each [Short name] ?? [Code], type text),
+				    Expanded = Table.ExpandTableColumn(Named, "Glossary", {"Short name", "Output category"}),
+				    Classified = Table.TransformColumns(Expanded, {{"Output category", each _ ?? "Unclassified", type text}}),
+				    CategoryOrder = {"Main products", "Intermediates", "By-products", "Unclassified"},
+				    WithCategoryOrder = Table.AddColumn(Classified, "Output category order", each List.PositionOf(CategoryOrder, [Output category]) + 1, Int64.Type),
+				    Label = Table.AddColumn(WithCategoryOrder, "Product", each [Short name] ?? [Code], type text),
 				    Counts = Table.Group(Label, {"Product"}, {{"Name count", each Table.RowCount(_), Int64.Type}}),
 				    Joined = Table.ExpandTableColumn(Table.NestedJoin(Label, {"Product"}, Counts, {"Product"}, "Count"), "Count", {"Name count"}),
 				    Unique = Table.AddColumn(Joined, "Display Product", each if [Name count] > 1 then [Product] else [Product], type text)

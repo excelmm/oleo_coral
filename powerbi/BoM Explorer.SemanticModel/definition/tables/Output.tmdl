@@ -38,12 +38,25 @@ table Output
 		summarizeBy: none
 		sourceColumn: source_row
 
+	column 'Output group'
+		dataType: string
+		lineageTag: 70d79015-cd3d-4ae2-810a-f569d020be85
+		summarizeBy: none
+		sourceColumn: Output group
+
 	partition Output = m
 		mode: import
 		source =
 				let
-				    Selected = Table.SelectColumns(ValidatedActuals, {"Run Key","Product Key","actual_quantity","basis_quantity","bom_yield_pct","source_row"}),
-				    Benchmark = Table.AddColumn(Selected, "Benchmark Output", each if [bom_yield_pct] = null then null else [basis_quantity] * [bom_yield_pct] / 100, type nullable number)
+				    Selected = Table.SelectColumns(ValidatedActuals, {"Run Key","Product Key","actual_quantity","basis_quantity","bom_yield_pct","source_row","slate"}),
+				    Benchmark = Table.AddColumn(Selected, "Benchmark Output", each if [bom_yield_pct] = null then null else [basis_quantity] * [bom_yield_pct] / 100, type nullable number),
+				    ResidueNames = {"MIXED ACID OIL LIQUID", "MIXED ACID OIL SOLID"},
+				    ResidueProducts = Table.SelectRows(ProductNames, each List.Contains(ResidueNames, Text.Upper([Short name], "en-US"))),
+				    ResidueCodes = List.Buffer(ResidueProducts[Product code]),
+				    Classified = Table.AddColumn(Benchmark, "Output group", each
+				        if List.Contains(ResidueCodes, [Product Key]) then "Residue"
+				        else if [Product Key] = Text.Upper([slate], "en-US") then "Main product"
+				        else "Co-products", type text)
 				in
-				    Table.RemoveColumns(Benchmark, {"basis_quantity", "bom_yield_pct"})
+				    Table.RemoveColumns(Classified, {"basis_quantity","bom_yield_pct","slate"})
 

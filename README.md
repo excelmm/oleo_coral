@@ -6,6 +6,10 @@ BoM Explorer turns monthly bill-of-materials workbooks into daily production and
 
 Open [BoM Explorer.pbip](powerbi/BoM%20Explorer.pbip) in Power BI Desktop. The GitHub version includes a small synthetic dataset. Refresh the model to load it.
 
+**Main Overview** summarizes output, residue, run rates, and BoM exceptions for a single day, selected dates, a date range, or all dates. Exceptions are evaluated per run. Select a flagged run or a segment of the output mix to see its product yields.
+
+Set the optional `Output category` column in `ProductGlossary` to `Main products`, `Intermediates`, or `By-products`. Other products stay unclassified. The overview identifies residue using the short names `Mixed Acid Oil Liquid` and `Mixed Acid Oil Solid`.
+
 To use your own data, upload a workbook using the [sample workbook schema](powerbi/BoM%20Yield%20Data.sample.xlsx). In Power BI Desktop, use **Transform data → Edit parameters** and set:
 
 | Parameter | Value |

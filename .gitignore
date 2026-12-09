@@ -15,6 +15,7 @@
 *.pbix
 *.pbit
 /powerbi/BoM Explorer_offline.pbip
+/powerbi/drafts/
 /powerbi/Yields.Report/
 /powerbi/Yields.SemanticModel/
 

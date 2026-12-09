@@ -1,0 +1,105 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1029b44e131f8ad888f7",
+  "position": {
+    "x": 974,
+    "y": 160,
+    "z": 14000,
+    "height": 36,
+    "width": 483,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "BoMReportingDayNavigator",
+    "query": {
+      "queryState": {
+        "Day": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Day navigation"
+                    }
+                  },
+                  "Property": "Day key"
+                }
+              },
+              "queryRef": "Day navigation.Day key",
+              "nativeQueryRef": "Day key",
+              "active": true
+            }
+          ]
+        },
+        "Period": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Yield measures"
+                    }
+                  },
+                  "Property": "Period kind"
+                }
+              },
+              "queryRef": "Yield measures.Period kind",
+              "nativeQueryRef": "Period kind",
+              "active": true
+            }
+          ]
+        },
+        "Availability": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Executive measures"
+                    }
+                  },
+                  "Property": "Available reporting day"
+                }
+              },
+              "queryRef": "Executive measures.Available reporting day",
+              "nativeQueryRef": "Available reporting day",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "objects": {},
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

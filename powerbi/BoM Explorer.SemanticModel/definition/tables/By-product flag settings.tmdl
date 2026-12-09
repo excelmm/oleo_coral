@@ -1,0 +1,28 @@
+table 'By-product flag settings'
+	lineageTag: 2e464915-0a36-4719-a1e4-ff6080e3e68b
+
+	column Threshold
+		dataType: string
+		lineageTag: f6077205-518a-49bb-b64c-4ffde62c1199
+		summarizeBy: none
+		sourceColumn: Threshold
+		sortByColumn: 'Sort order'
+
+	column 'Minimum deviation'
+		dataType: double
+		isHidden
+		formatString: 0.0%
+		lineageTag: f4ecca76-cf45-4f0a-aa71-ff0d07003725
+		summarizeBy: none
+		sourceColumn: Minimum deviation
+
+	column 'Sort order'
+		dataType: int64
+		isHidden
+		lineageTag: f5e8129d-a4b1-49bf-be6a-9a17e7b3f158
+		summarizeBy: none
+		sourceColumn: Sort order
+
+	partition 'By-product flag settings' = m
+		mode: import
+		source = AlertThresholdOptions

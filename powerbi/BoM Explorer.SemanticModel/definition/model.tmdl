@@ -5,7 +5,7 @@ model Model
 	dataAccessOptions
 		legacyRedirects
 
-annotation PBI_QueryOrder = ["SharePointSiteUrl", "SharePointFolder", "WorkbookName", "EmbeddedWorkbook", "WorkbookTables", "ValidatedActuals", "ModeKey", "ProductNames", "ModeReferences", "CoverageRows", "ModeRows", "CalendarRows", "Unit", "Mode", "Mode picker", "Product", "Runs", "Output", "Calendar", "Date selection", "Range selection", "Source coverage", "Source issues", "Refresh info", "Yield measures", "Period default", "Quantity", "Benchmark", "Product display", "Yield series"]
+annotation PBI_QueryOrder = ["SharePointSiteUrl", "SharePointFolder", "WorkbookName", "EmbeddedWorkbook", "WorkbookTables", "ValidatedActuals", "ModeKey", "ProductNames", "ModeReferences", "CoverageRows", "ModeRows", "CalendarRows", "Unit", "Mode", "Mode picker", "Product", "Runs", "Output", "Calendar", "Date selection", "Range selection", "Source coverage", "Source issues", "Refresh info", "Yield measures", "Period default", "Quantity", "Benchmark", "Product display", "Yield series", "AlertThresholdOptions", "Executive measures", "Main product flag settings", "By-product flag settings"]
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
@@ -31,6 +31,9 @@ ref table 'Product display'
 ref table 'Yield series'
 ref table 'Day navigation'
 ref table 'Reporting period options'
+ref table 'Executive measures'
+ref table 'Main product flag settings'
+ref table 'By-product flag settings'
 
 ref cultureInfo en-GB
 

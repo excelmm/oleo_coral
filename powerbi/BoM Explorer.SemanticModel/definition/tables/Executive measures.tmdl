@@ -1,0 +1,277 @@
+table 'Executive measures'
+	lineageTag: f7793372-f12e-4781-8aab-82247440350b
+
+	measure 'Reporting day' =
+			VAR TodaySg = INT(UTCNOW() + TIME(8, 0, 0))
+			VAR DayKey = SELECTEDVALUE('Day navigation'[Day key])
+			VAR Latest = CALCULATE(MAX(Runs[Reporting Day]), REMOVEFILTERS(), Runs[Reporting Day] <= TodaySg)
+			VAR SelectedDay = IF(ISBLANK(DayKey), COALESCE(Latest, TodaySg), [Navigation reporting day])
+			RETURN IF(SelectedDay <= TodaySg, SelectedDay)
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 259fc3ca-4afc-40ce-bd27-eff272da6770
+
+	measure 'Available reporting day' =
+			VAR TodayKey = FORMAT(INT(UTCNOW() + TIME(8, 0, 0)), "yyyy-MM-dd")
+			VAR DayKey = SELECTEDVALUE('Day navigation'[Day key])
+			RETURN IF(DayKey = "Today" || DayKey <= TodayKey, [Navigation availability], 0)
+		formatString: 0
+		isHidden
+		lineageTag: 567d2c00-a29d-4935-b329-1854248341ef
+
+	measure 'Overview feed kg' = CALCULATE(SUM(Runs[Feed kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+		isHidden
+		lineageTag: b2f68966-24da-40f8-991e-311f6f565152
+
+	measure 'Overview output kg' = CALCULATE(SUM(Output[Output kg]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+		isHidden
+		lineageTag: 2cbe5663-6e70-444b-9ab1-5ed50836d3df
+
+	measure 'Overview output MT' = DIVIDE([Overview output kg], 1000)
+		formatString: #,0.0
+		lineageTag: c44ab8e8-11cd-4c85-8f24-fffd1657bb6d
+
+	measure 'Products produced MT' = CALCULATE([Overview output MT], KEEPFILTERS(Output[Output group] <> "Residue"))
+		formatString: #,0.0
+		lineageTag: 102d4af6-f5ca-4a5f-9b2e-3bc1a11f2eec
+
+	measure 'Distinct products' =
+			IF(
+			    NOT ISBLANK([Overview feed kg]),
+			    COALESCE(
+			        CALCULATE(
+			            DISTINCTCOUNT(Output[Product Key]),
+			            KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)),
+			            KEEPFILTERS(Output[Output group] <> "Residue"),
+			            KEEPFILTERS(Output[Output kg] > 0)
+			        ),
+			        0
+			    )
+			)
+		formatString: 0
+		lineageTag: 6ba40706-c76b-4358-922f-2bdb15f9bf99
+
+	measure 'Residue yield' =
+			VAR Residue = CALCULATE([Overview output kg], KEEPFILTERS(Output[Output group] = "Residue"))
+			RETURN DIVIDE(COALESCE(Residue, 0), [Overview feed kg])
+		formatString: 0.0%
+		lineageTag: b598f93f-a213-4654-99ad-182b0b6e9cef
+
+	measure 'Plant run rate' = DIVIDE([Overview feed kg], [Overview reported days] * 1000)
+		formatString: #,0.0
+		lineageTag: d993672d-6eec-4863-b561-950cb094b7a0
+
+	measure 'Plant reference rate' =
+			VAR ReportingDates =
+			    CALCULATETABLE(VALUES(Runs[Reporting Day]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+			VAR DailyReferences =
+			    ADDCOLUMNS(
+			        ReportingDates,
+			        "@Reference",
+			            VAR ActiveModes = CALCULATETABLE(VALUES(Runs[Mode Key]))
+			            RETURN CALCULATE(
+			                SELECTEDVALUE(Mode[Reference MT per day]),
+			                KEEPFILTERS(TREATAS(ActiveModes, Mode[Mode Key]))
+			            )
+			    )
+			RETURN IF(
+			    NOT ISEMPTY(DailyReferences) && ISEMPTY(FILTER(DailyReferences, ISBLANK([@Reference]))),
+			    AVERAGEX(DailyReferences, [@Reference])
+			)
+		formatString: #,0.0
+		lineageTag: dd1d0848-ae50-4aae-a484-b731a69d92bb
+
+	measure 'Plant rate achievement' = DIVIDE([Plant run rate], [Plant reference rate])
+		formatString: 0.0%
+		lineageTag: 791e28cf-522f-4a94-b7bb-c4174eca4195
+
+	measure 'Overview actual yield' = DIVIDE([Overview output kg], [Overview feed kg])
+		formatString: 0.0%
+		lineageTag: 9cbe6cc3-a24b-4e14-98b6-78849d18a9b0
+
+	measure 'Product detail requested' =
+			INT(
+			    ISFILTERED(Runs[Worksheet Reference]) ||
+			    ISFILTERED(Unit[Unit]) ||
+			    ISFILTERED(Product[Output category])
+			)
+		isHidden
+		lineageTag: b69f9602-441d-4f1a-95d6-6d6c4d5a8393
+
+	measure 'Product detail visible' = INT([Product detail requested] = 1 && NOT ISBLANK([Overview output kg]))
+		isHidden
+		lineageTag: b289b1d4-a94b-421f-b4ab-f3fc8f661da5
+
+	measure 'Product detail scope' =
+			VAR Plant = COALESCE(SELECTEDVALUE(Unit[Unit]), SELECTEDVALUE(Runs[Unit]))
+			VAR ScopeText = COALESCE(SELECTEDVALUE(Runs[Worksheet Reference]), SELECTEDVALUE(Product[Output category]))
+			VAR RunDay = IF(ISFILTERED(Runs[Worksheet Reference]), SELECTEDVALUE(Runs[Reporting Day]))
+			RETURN IF(
+			    [Product detail requested] = 0,
+			    "Select a BoM exception or a segment in Output mix.",
+			    COALESCE(Plant, "Selected plants")
+			        & IF(NOT ISBLANK(RunDay), "  ·  " & FORMAT(RunDay, "dd mmm yyyy"))
+			        & IF(NOT ISBLANK(ScopeText), "  ·  " & ScopeText)
+			)
+		isHidden
+		lineageTag: 90025f75-58af-4e45-b2dd-4d5868569b85
+
+	measure 'Product BoM yield' =
+			VAR Gap = [Comparable output yield gap]
+			RETURN IF(NOT ISBLANK(Gap), [Overview actual yield] - Gap)
+		formatString: 0.0%
+		lineageTag: f7f247e7-f0dd-424d-948e-10ecbb3281d6
+
+	measure 'Product gap (%)' = [Comparable output yield gap]
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 3acfa58c-2ebb-4b17-996b-58a7cd4898a8
+
+	measure 'Output mix coverage' =
+			VAR Unclassified = CALCULATE([Overview output MT], KEEPFILTERS(Product[Output category] = "Unclassified"))
+			RETURN "Share of classified output" &
+			    IF(Unclassified > 0, "  ·  " & FORMAT(Unclassified, "#,0.0") & " MT awaiting classification")
+		isHidden
+		lineageTag: 90330df0-2cd4-4aee-b401-9861c8d2b0f6
+
+	measure 'Comparable output yield gap' = CALCULATE([Comparable yield gap in context], KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+		isHidden
+		lineageTag: 3545687a-4b8d-4202-9f6e-825bfbf8e92c
+
+	measure 'Main product flag threshold' = SELECTEDVALUE('Main product flag settings'[Minimum deviation], 0.02)
+		isHidden
+		lineageTag: e515c46d-7aa7-4062-865e-66531ecf2a8a
+
+	measure 'By-product flag threshold' = SELECTEDVALUE('By-product flag settings'[Minimum deviation], 0.02)
+		isHidden
+		lineageTag: fb631afd-c2ab-4d8d-8ad7-06eed36c4d39
+
+	measure 'Flag limits label' =
+			VAR MainLimit = [Main product flag threshold]
+			VAR ByProductLimit = [By-product flag threshold]
+			RETURN "Main products " & IF(ISBLANK(MainLimit), "Off", FORMAT(MainLimit, "0.0%"))
+			    & "  ·  By-products " & IF(ISBLANK(ByProductLimit), "Off", FORMAT(ByProductLimit, "0.0%"))
+		isHidden
+		lineageTag: 6998c63c-838d-433d-976d-d580d16e6d8e
+
+	measure 'By-product alert gap' =
+			VAR Threshold = [By-product flag threshold]
+			VAR Gap = CALCULATE([Comparable yield gap in context], KEEPFILTERS(Product[Output category] = "By-products"))
+			RETURN IF(NOT ISBLANK(Threshold) && ROUND(Gap, 8) >= Threshold, Gap)
+		isHidden
+		lineageTag: 3533fb49-88d7-422a-a4da-6338fc61ae07
+
+	measure 'Main product alert gap' =
+			VAR Threshold = [Main product flag threshold]
+			VAR Gap = -CALCULATE([Comparable yield gap in context], KEEPFILTERS(Output[Output group] = "Main product"))
+			RETURN IF(NOT ISBLANK(Threshold) && ROUND(Gap, 8) >= Threshold, Gap)
+		isHidden
+		lineageTag: fce356eb-2bd0-4a3b-a7f5-0929a9b42854
+
+	measure 'Balance alert gap' =
+			VAR Feed = SUM(Runs[Feed kg])
+			VAR Gap = ABS(DIVIDE(SUM(Output[Output kg]) - Feed, Feed))
+			RETURN IF(ROUND(Gap, 8) >= 0.01, Gap)
+		isHidden
+		lineageTag: be3f578f-911c-4d11-abce-f4b87e0bbab2
+
+	measure 'Largest gap (%)' =
+			IF(
+			    [Run in overview period] = 1,
+			    VAR Gap = MAX([By-product alert gap], MAX([Main product alert gap], [Balance alert gap]))
+			    RETURN IF(Gap > 0, Gap)
+			)
+		formatString: 0.0%
+		lineageTag: 109829e0-da84-4e35-82fc-06d91d433014
+
+	measure 'BoM flags' =
+			VAR ByProducts = [By-product alert gap]
+			VAR MainProduct = [Main product alert gap]
+			VAR Balance = [Balance alert gap]
+			VAR Flags =
+			    FILTER(
+			        {
+			            IF(NOT ISBLANK(ByProducts), "By-products +" & FORMAT(ByProducts, "0.0%")),
+			            IF(NOT ISBLANK(MainProduct), "Main product −" & FORMAT(MainProduct, "0.0%")),
+			            IF(NOT ISBLANK(Balance), "Mass balance " & FORMAT(Balance, "0.0%"))
+			        },
+			        NOT ISBLANK([Value])
+			    )
+			RETURN IF([Run in overview period] = 1 && NOT ISEMPTY(Flags), CONCATENATEX(Flags, [Value], "  ·  "))
+		lineageTag: 38f47a7e-90d4-4b04-b093-3b29ab98609f
+
+	measure 'Flagged runs' =
+			VAR PeriodRuns =
+			    CALCULATETABLE(VALUES(Runs[Run Key]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+			RETURN IF(
+			    NOT ISEMPTY(PeriodRuns),
+			    COALESCE(COUNTROWS(FILTER(PeriodRuns, [Largest gap (%)] > 0)), 0)
+			)
+		formatString: 0
+		lineageTag: f9b52b06-eced-4283-95b6-639a4739471f
+
+	measure 'Reporting status' =
+			VAR SelectedDates = FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)
+			VAR FirstDay = MINX(SelectedDates, 'Calendar'[Date])
+			VAR LastDay = MAXX(SelectedDates, 'Calendar'[Date])
+			VAR DaysWithActuals = COALESCE(CALCULATE(DISTINCTCOUNT(Runs[Reporting Day]), KEEPFILTERS(SelectedDates)), 0)
+			VAR Plants = CALCULATE(DISTINCTCOUNT(Runs[Unit]), KEEPFILTERS(SelectedDates))
+			VAR DateText = FORMAT(FirstDay, "dd mmm yyyy") &
+			    IF(FirstDay <> LastDay, " – " & FORMAT(LastDay, "dd mmm yyyy"))
+			RETURN IF(
+			    ISEMPTY(SelectedDates),
+			    "Choose reporting dates through today (SGT)",
+			    DateText & "  ·  " & FORMAT(DaysWithActuals, "#,0") & " of " & FORMAT(COUNTROWS(SelectedDates), "#,0") &
+			        " days with actuals" &
+			        IF(Plants > 0, "  ·  " & FORMAT(Plants, "0") & " of " & FORMAT(COUNTROWS(Unit), "0") & " plants reporting")
+			)
+		isHidden
+		lineageTag: 46fbd2bb-3ec2-444c-bc04-6fde1edf170b
+
+	measure 'Data loaded' = "Loaded " & FORMAT(MAX('Refresh info'[Loaded at]), "dd mmm yyyy HH:mm") & " SGT"
+		isHidden
+		lineageTag: 6216505d-7c12-46ed-aca7-aac7c45730a7
+
+	measure 'Overview date selected' =
+			VAR Day = SELECTEDVALUE('Calendar'[Date])
+			VAR TodaySg = INT(UTCNOW() + TIME(8, 0, 0))
+			RETURN INT(
+			    NOT ISBLANK(Day) && Day <= TodaySg &&
+			    IF([Period kind] = "Single day", Day = [Reporting day], [Date in selected period] = 1)
+			)
+		isHidden
+		lineageTag: 179bb087-c404-4b1b-b185-0589230c96c7
+
+	measure 'Overview reported days' = CALCULATE(DISTINCTCOUNT(Runs[Reporting Day]), KEEPFILTERS(FILTER(VALUES('Calendar'[Date]), [Overview date selected] = 1)))
+		formatString: 0
+		isHidden
+		lineageTag: be3dc363-23e6-4e05-8a40-ce8f3527f7c8
+
+	measure 'Comparable yield gap in context' =
+			VAR OutputRows = COUNTROWS(Output)
+			VAR BenchmarkRows = COUNT(Output[Benchmark Output kg])
+			RETURN IF(
+			    OutputRows > 0 && OutputRows = BenchmarkRows,
+			    DIVIDE(SUM(Output[Output kg]) - SUM(Output[Benchmark Output kg]), SUM(Runs[Feed kg]))
+			)
+		isHidden
+		lineageTag: a6e3a701-dda7-46c6-9db8-99bf1dd8ff49
+
+	measure 'Run in overview period' =
+			VAR RunDay = SELECTEDVALUE(Runs[Reporting Day])
+			RETURN IF(
+			    HASONEVALUE(Runs[Run Key]) && NOT ISBLANK(RunDay),
+			    CALCULATE([Overview date selected], KEEPFILTERS('Calendar'[Date] = RunDay))
+			)
+		isHidden
+		lineageTag: 59afb251-b6fe-477c-8774-7920e74263b8
+
+	column 'Measure Group'
+		dataType: string
+		isHidden
+		lineageTag: b3052802-a4c3-4104-bd45-4fa2fc3bf9de
+		summarizeBy: none
+		sourceColumn: Measure Group
+
+	partition 'Executive measures' = m
+		mode: import
+		source = #table(type table [#"Measure Group"=text], {{"Executive"}})
